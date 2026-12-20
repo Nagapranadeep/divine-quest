@@ -1,37 +1,42 @@
 # Divine Quest — The Blue Linga
 
-A twelve-chapter browser adventure starring **Naga and Samanvitha**, adapted from the supplied *Enigma of the Divine Quest* story. An original implementation inspired by the side-scrolling exploration of [GEN63](https://kudouetachi.github.io/Gen63/).
+[Play on Vercel](https://divine-quest.vercel.app/)
 
-## Play
+A 26-chapter browser adventure starring Naga and Samanvitha, adapted from the supplied three-part Enigma of the Divine Quest manuscript. The responsive platform exploration takes inspiration from GEN63 (https://kudouetachi.github.io/Gen63/). This is an original implementation.
 
-Open `index.html` through any static web server, or visit the GitHub Pages deployment. No build step, backend, API key, or dependencies are needed.
+## Controls
 
-```sh
-python -m http.server 8000
-```
+Move with A/D or arrows, hold Space/W/up to jump or swim, hold F to attack, Shift to dodge, Q to switch heroes, E/Enter to interact, R for a special, and J for the journal. Phone buttons provide the same actions. Naga uses melee weapons available at that point in the story; Samanvitha fires ranged crystal pulses and jumps higher. Energy regenerates. Nandi assist unlocks after his trial; the Chakra unlocks after the Astral Citadel.
 
-Move with A/D or arrows, hold Space/W/↑ to jump, E/Enter to interact, Q to switch characters, Escape to pause, and J for the journal. Touch controls are available on mobile. Recover three memory shards per chapter and interact with the shrine at the far right. Lanterns provide retry checkpoints.
+## Missions and combat
 
-Naga moves faster; Samanvitha jumps higher. Chapters include dialogue choices, chapter saves, a field journal, animated layered environments, joint-animated characters, weather, optional synthesized audio, and changing clothes for rain, diving, camp, mountains, and temple scenes.
+Investigation, villager and prisoner rescues, rebuilt crossings, swimming with air management, three camp-defense waves, ordered runes, hero-specific elemental seals, shield conduits, and boss encounters replace repeated generic shard collection. Complete the displayed objective before using the blue exit. Orange enemy warnings announce attacks; dodge and counter during recovery.
 
-## Story and art
+Boss encounters include Nandi's nonlethal peace trial, Rishi, Asmodeus, Rama's corruption, Andhaka, Akshay, Indrajit, and Ravana. Mechanics include charges, recovery windows, spell spreads, breakable shields, and fading doubles. Named bosses have distinct designs.
 
-The twelve playable chapters cover the Blue Linga mystery through a complete shared ending. This adaptation changes the betrayal arc so Samanvitha survives and remains a playable partner. It adds an umbrella scene, river crossing, campfire confession, and riverside epilogue. Later mythology from the longer supplied manuscript is outside this game's twelve-chapter arc.
+## Full manuscript cast
 
-Character likeness artwork was generated with the built-in image generation tool using the user's supplied couple photograph as a reference. Original personal photographs and video are not included in this public repository. The generated likeness sheet is in `assets/couple.webp`; the supporting cast is in `assets/cast.webp`. Character animation uses a canvas body rig with likeness crops from the sheet. Environment art is in `assets/temple.webp`.
+The journal lists 27 named figures or distinct speaking roles: Naga, Samanvitha, Rambabu, Rishi, Nandi, Shiva, Vishnu, Brahma, Parshurama, Agni, Varuna, Yama, Vishwakarma, Shakti, Rama, Ravana, Andhaka, Akshay, Indrajit, Lilith, Asmodeus, Naga's mother, the editor, the stranger, village chief, the sage, and the protective serpent. The six unnamed archaeologists appear collectively in a record and memorial portrait. Supporting factions and creatures are represented through records, rescues, and encounters.
 
-Google Fonts are optional; local serif and sans-serif fallbacks are provided. Progress is stored locally in your browser, not on a server. Sound starts muted and requires a click to enable.
+This is a condensed adaptation, not a word-for-word reproduction of every manuscript chapter. Naga replaces Raghava; Samanvitha replaces Hansika and survives as a playable partner. Nandi/Nandhi are one guardian. The unnamed double is consolidated with Rama. Conflicting Chakra origins are presented as different tales, and Rama's ending is resolved through redemption. Mythology is fictionalized for the adventure.
 
-## Deployment
+## Realistic animation and portraits
 
-GitHub Pages serves the repository root from `main`. All asset URLs are relative and support project subpaths.
+The hero atlases use the latest user-supplied couple photograph as a likeness reference. Each contains eight walking poses plus idle, ascent, apex, and landing, with natural adult proportions and a shared padded foot baseline. Motion uses speed-dependent gait, blended transitions, independent companion movement, landing compression, and attack/dodge effects.
 
-## Files
+Dialogue displays individual portrait images with object-fit containment. It no longer positions oversized sheets inside narrow background boxes, fixing the half-face crop. Original personal photographs and video are not published. Artwork was generated with the built-in image-generation tool; see ART-DIRECTION.md.
 
-- `index.html` — menu, game frame, accessible controls and dialogue
-- `style.css` — responsive cinematic interface, reduced-motion handling
-- `story.js` — all twelve chapters, choices, and journal entries
-- `game.js` — fixed-step physics, animation, rendering, audio, and persistence
-- `assets/` — generated game art
+## Run and deploy
 
-Mythological events are fictionalized for the adventure.
+Serve this folder with python -m http.server 8000. No build step, backend, API keys, or dependencies are required. Vercel imports Nagapranadeep/divine-quest, deploys main, and serves the repository root using the Other preset. GitHub Pages is disabled at the user's request. Progress remains in browser local storage and existing chapter saves are preserved.
+
+## Code
+
+- story.js / saga.js: dialogue, adaptation, and cast audit
+- missions.js: objectives, combat, enemies, bosses, and abilities
+- actors.js: hero animation and equipment rendering
+- game.js: fixed-step platform physics, input, camera, audio, UI, and persistence
+- style.css / index.html: responsive interface and touch controls
+- assets/: production portraits and sprite atlases
+
+Validation checks combat damage, cooldowns, retaliation, dodge protection, shields, peace seals, puzzles, elemental seals, rebuilt bridges, oxygen, defense waves, all chapter objective locations, portrait containment, and phone layouts. Phone checks use browser emulation rather than physical hardware.
