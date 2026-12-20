@@ -1,34 +1,23 @@
 'use strict';
-// Feet-aligned, padded animation atlases. Each hero has eight gait poses and four action poses.
-const ActorArt={heroes:['naga','samanvitha'].map(name=>{const im=new Image();im.src='assets/'+name+'-motion.webp';return im}),enemies:new Image()};
-ActorArt.enemies.src='assets/enemies-motion.webp';
-ActorArt.bosses=new Image();ActorArt.bosses.src='assets/bosses.webp';
-function animateActor(a,dt){a.anim??={speed:0,air:0,land:0,grounded:true,pose:8,phase:0};const m=a.anim;
- m.speed=lerp(m.speed,clamp(Math.abs(a.vx||0)/240,0,1),1-Math.exp(-dt*14));m.air=lerp(m.air,a.grounded?0:1,1-Math.exp(-dt*20));
- if(a.grounded&&!m.grounded)m.land=.18;m.land=Math.max(0,m.land-dt);m.grounded=a.grounded;
- if(m.speed>.03)m.phase+=(Math.abs(a.vx||0)/150)*dt*Math.PI*2;
-}
-function drawActorFrame(image,index,alpha,height=142){if(alpha<=.005)return;const r=height/224;g.save();g.globalAlpha*=alpha;g.drawImage(image,index%4*192,Math.floor(index/4)*256,192,256,-96*r,-244*r,192*r,256*r);g.restore()}
-function character(x,y,who,walk=0,vx=0,face=1,scale=1,actor=player){const art=ActorArt.heroes[who];if(!art.complete||!art.naturalWidth)return;const m=actor.anim||{speed:0,air:0,land:0,phase:0},moving=m.speed>.06,air=m.air,attack=actor.attackT||0;
- g.save();g.translate(x-cam,y);g.scale(scale,scale);ellipse(0,2,22*(1-air*.25),4,'#00141966');g.scale(face,1);
- // Blending a short part of each transition keeps footfalls crisp without snapping poses.
- const phase=(m.phase%(Math.PI*2)+Math.PI*2)%(Math.PI*2),f=phase/(Math.PI*2)*8,frame=Math.floor(f),blend=clamp((f%1-.7)/.3,0,1);
- const landing=m.land>0?Math.sin(m.land/.18*Math.PI)*.7:0;const breath=moving||air>.1?0:Math.sin(time*2)*.5;
- g.translate(0,breath);g.rotate((actor.dodgeT||0)>0?-.12:clamp(vx/320,-1,1)*.018);
- let pose=actor.vy< -160?9:actor.vy>220?11:10;
- if(attack>0)pose=who===0?9:10;
- const airWeight=attack>0?Math.max(air,.85):air;
- const groundWeight=1-airWeight;
- drawActorFrame(art,8,groundWeight*(1-m.speed)*(1-landing));
- drawActorFrame(art,frame,groundWeight*m.speed*(1-landing)*(1-blend));
- drawActorFrame(art,(frame+1)%8,groundWeight*m.speed*(1-landing)*blend);
- drawActorFrame(art,11,groundWeight*landing);drawActorFrame(art,pose,airWeight);
- const outfit=CHAPTERS[level].outfit;
- // Equipment follows the same silhouette rather than substituting a different face or body.
- if(outfit==='winter'||outfit==='rain'){g.save();g.globalAlpha=.32;g.fillStyle=outfit==='winter'?'#b9d5df':'#c7ac77';g.beginPath();g.moveTo(-14,-116);g.quadraticCurveTo(-32,-94,-24,-62);g.lineTo(-6,-65);g.lineTo(8,-105);g.closePath();g.fill();g.restore()}
- if(outfit==='dive'){g.save();line([[-7,-129],[8,-130]],'#82d9e0',3);line([[8,-128],[13,-136],[12,-144]],'#315f68',2);ellipse(2,-119,3,2,'#224d58');g.restore()}
- if(outfit==='ritual'){g.save();g.globalAlpha=.75;line([[-11,-115],[-16,-99],[-22,-78]],who?'#a87545':'#bda67b',4);g.restore()}
- if((actor.dodgeT||0)>0){line([[-18,-82],[-47,-82]],'#a7f4e6aa',2);line([[-14,-66],[-38,-66]],'#a7f4e666',1)}
- if(attack>0){const t=1-attack/.32;if(who===0){const angle=-1.5+t*2.8;g.save();g.translate(10,-82);g.rotate(angle);line([[0,24],[0,-58]],'#c4ad73',3);if(weaponName()==='Parshu'){g.fillStyle='#d3ddd2';g.beginPath();g.moveTo(0,-59);g.quadraticCurveTo(27,-75,28,-41);g.lineTo(0,-45);g.fill()}else if(weaponName()==='Trishul'){line([[-9,-65],[-9,-55],[0,-47],[9,-55],[9,-65]],'#effbd4',2);line([[0,-47],[0,-69]],'#effbd4',2)}g.restore();g.strokeStyle='#c6ffe399';g.lineWidth=5;g.beginPath();g.arc(0,-75,67,-1.2+t*1.6,.2+t*1.6);g.stroke()}else glow(30,-85,40,'#80e9f488')}
+const actorImage=name=>{const im=new Image();im.src='assets/'+name+'.webp';return im};
+const ActorArt={heroes:['naga-motion','samanvitha-motion'].map(actorImage),combat:['naga-combat','samanvitha-combat'].map(actorImage),acting:actorImage('acting'),enemies:actorImage('enemies-motion'),bosses:actorImage('bosses')};
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},mixPose=(list,t)=>{const f=clamp(t,0,.9999)*(list.length-1),i=Math.floor(f),a=smooth(f-i);return[[list[i],1-a],[list[Math.min(i+1,list.length-1)],a]]};
+function animateActor(a,dt){a.anim??={speed:0,air:0,land:0,grounded:true,phase:0};const m=a.anim;m.speed=lerp(m.speed,clamp(Math.abs(a.vx||0)/245,0,1),1-Math.exp(-dt*13));m.air=lerp(m.air,a.grounded?0:1,1-Math.exp(-dt*18));if(a.grounded&&!m.grounded)m.land=.2;m.land=Math.max(0,m.land-dt);m.grounded=a.grounded;if(m.speed>.02)m.phase+=Math.abs(a.vx||0)/150*dt*Math.PI*2;a.hurtT=Math.max(0,(a.hurtT||0)-dt)}
+function drawActorFrame(image,index,alpha,height=142){const who=ActorArt.heroes.indexOf(image);if(who>=0){Identity.layers(g,[{image,key:who?'samanvitha-motion':'naga-motion',index,weight:alpha}],who,height);return}if(!image?.complete||!image.naturalWidth)return;const r=height/224;g.save();g.globalAlpha*=alpha;g.drawImage(image,index%4*192,Math.floor(index/4)*256,192,256,-96*r,-244*r,192*r,256*r);g.restore()}
+function character(x,y,who,walk=0,vx=0,face=1,scale=1,actor=player){const art=ActorArt.heroes[who];if(!art.complete||!art.naturalWidth)return;const m=actor.anim||{speed:0,air:0,land:0,phase:0},air=m.air||0,combat=actor.combat,layers=[],key=who?'samanvitha':'naga';
+ const add=(image,key,index,weight)=>{if(weight>.002)layers.push({image,key,index,weight})};g.save();g.translate(x-cam,y);g.scale(scale,scale);ellipse(0,2,22*(1-air*.25),4,'#00141966');g.scale(face,1);
+ let lean=clamp(vx/320,-1,1)*.025;if(actor.hurtT>0)lean-=Math.sin(actor.hurtT/.3*Math.PI)*.08;
+ g.rotate(lean);g.translate(0,Math.abs(vx)>20?Math.sin(m.phase*2)*.6:Math.sin(time*2)*.6);
+ if(actor.actingPose!==undefined){const pose=actor.actingPose,weight=actor.actingBlend??1;add(ActorArt.acting,'acting',pose,weight);add(art,key+'-motion',8,1-weight)}
+ else if(actor.hurtT>0&&ActorArt.combat[who].complete)add(ActorArt.combat[who],key+'-combat',10,1);
+ else if((actor.dodgeT||0)>0){const p=1-actor.dodgeT/.3;for(const [index,weight] of mixPose([0,8,8,9,0],p))add(ActorArt.combat[who],key+'-combat',index,weight)}
+ else if(combat?.kind==='ward')add(ActorArt.combat[who],key+'-combat',11,1);
+ else if(combat){const p=combat.elapsed/combat.duration,poses=combat.combo===2?[0,1,6,7,4,5]:[0,1,2,3,4,5];for(const [index,weight] of mixPose(poses,p))add(ActorArt.combat[who],key+'-combat',index,weight)}
+ else{const f=(m.phase%(Math.PI*2)+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*8,idx=Math.floor(f),a=smooth(f%1),landing=m.land>0?Math.sin(m.land/.2*Math.PI)*.6:0;add(art,key+'-motion',8,(1-air)*(1-m.speed)*(1-landing));add(art,key+'-motion',idx,(1-air)*m.speed*(1-a)*(1-landing));add(art,key+'-motion',(idx+1)%8,(1-air)*m.speed*a*(1-landing));add(art,key+'-motion',11,(1-air)*landing);add(art,key+'-motion',actor.vy< -160?9:actor.vy>220?11:10,air)}
+ Identity.layers(g,layers,who,142);
+ const outfit=CHAPTERS[level].outfit;if(outfit==='dive'){line([[-3,-129],[10,-129]],'#86d6da',2);line([[10,-129],[15,-138],[15,-146]],'#315f68',2)}
+ if(outfit==='ritual'){g.save();g.globalAlpha=.65;line([[-11,-114],[-16,-99],[-22,-79]],who?'#a87545':'#bda67b',3);g.restore()}
+ if((actor.dodgeT||0)>0){const opacity=Math.sin((1-actor.dodgeT/.3)*Math.PI);g.globalAlpha=opacity;line([[-20,-85],[-63,-85]],'#a7f4e6aa',2);line([[-16,-64],[-50,-64]],'#a7f4e666',1);g.globalAlpha=1}
+ if(combat?.kind==='ward'){glow(0,-80,65,'#9df5d844')}else if(combat){const p=clamp(combat.elapsed/combat.duration,0,1),charge=smooth(p/.42),release=smooth((p-.33)/.32),recover=smooth((p-.76)/.24);if(who===0){g.save();g.translate(lerp(9,42,Math.sin(p*Math.PI)),-83-9*Math.sin(p*Math.PI));g.rotate(lerp(-1.6,1.45,release)-recover*.7);line([[0,20],[0,-65]],'#c8af78',3);const weapon=combat.weapon||weaponName();if(weapon==='Parshu'){g.fillStyle='#e4e9da';g.beginPath();g.moveTo(0,-66);g.bezierCurveTo(32,-81,38,-39,0,-46);g.fill();line([[0,-65],[21,-65]],'#b1c8c0',1)}else if(weapon==='Trishul'){line([[-10,-75],[-10,-65],[0,-55],[10,-65],[10,-75]],'#effbd4',2);line([[0,-55],[0,-79]],'#effbd4',2)}g.restore();if(p>.3&&p<.77){g.save();g.globalAlpha=Math.sin((p-.3)/.47*Math.PI)*.8;for(let j=0;j<3;j++){g.strokeStyle=j?'#96dbcc66':'#e4ffe0';g.lineWidth=4-j;g.beginPath();g.ellipse(21,-77,67-j*5,48-j*4,0,-1.8+release*1.3,.2+release*1.9);g.stroke()}g.restore()}}else{glow(26+release*18,-85,18+charge*30,'#80e9f455');ellipse(26+release*18,-85,3+charge*4,3+charge*4,'#e0ffff')}}
  g.restore();
 }

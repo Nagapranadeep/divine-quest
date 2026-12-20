@@ -24,7 +24,9 @@ This is a condensed adaptation, not a word-for-word reproduction of every manusc
 
 The hero atlases use the latest user-supplied couple photograph as a likeness reference. Each contains eight walking poses plus idle, ascent, apex, and landing, with natural adult proportions and a shared padded foot baseline. Motion uses speed-dependent gait, blended transitions, independent companion movement, landing compression, and attack/dodge effects.
 
-Dialogue displays individual portrait images with object-fit containment. It no longer positions oversized sheets inside narrow background boxes, fixing the half-face crop. Original personal photographs and video are not published. Artwork was generated with the built-in image-generation tool; see ART-DIRECTION.md.
+Naga and Samanvitha use canonical illustrated heads designed from the supplied reference, matching the painted bodies. These same designs are anchored to every walking, jumping, combat, acting, and title pose, with generated head regions masked out. Dialogue uses contained illustrated portraits. Personal photographs and video are not distributed.
+
+Combat has anticipation, a single damage contact, recovery, three-hit combos, cancellable dodges, hit reactions, and velocity-based knockback. In-engine cutscenes stage both heroes with camera movement, body acting, props, and timed captions. Skipping preserves story choices. Rescue, bridge, camp, conduit, peaceful guardian, and rewind beats follow the actual mission state; the final rewind changes the world once.
 
 ## Run and deploy
 
@@ -35,8 +37,12 @@ Serve this folder with python -m http.server 8000. No build step, backend, API k
 - story.js / saga.js: dialogue, adaptation, and cast audit
 - missions.js: objectives, combat, enemies, bosses, and abilities
 - actors.js: hero animation and equipment rendering
+- identity.js / identity-data.js: canonical illustrated heads and per-pose anchors
+- combat.js: timed contacts, combos, knockback, and rewind
+- cinematics.js / story-sync.js: staged cutscenes and objective-linked story timing
 - game.js: fixed-step platform physics, input, camera, audio, UI, and persistence
 - style.css / index.html: responsive interface and touch controls
 - assets/: production portraits and sprite atlases
 
 Validation checks combat damage, cooldowns, retaliation, dodge protection, shields, peace seals, puzzles, elemental seals, rebuilt bridges, oxygen, defense waves, all chapter objective locations, portrait containment, and phone layouts. Phone checks use browser emulation rather than physical hardware.
+

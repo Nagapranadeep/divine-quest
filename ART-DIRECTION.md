@@ -1,6 +1,8 @@
 # Character artwork specifications
 
-Built-in image generation was used. The user's latest couple photograph (Naga left, Samanvitha right) supplied the facial-likeness reference. The original photograph is not distributed.
+Built-in image generation supplies painted body poses and two canonical illustrated heads resembling the reference couple. No photographic face cutouts are used. Per-pose anchors keep these same painted designs through locomotion, combat, cutscenes, and the title screen. The original personal photographs and video are not distributed.
+
+Combat atlases contain twelve poses per hero: ready, anticipation, swing, extension, follow-through, recovery, reverse swing, overhead, dodge, dodge recovery, hurt, and block. An acting atlas supplies listening, reaching, sitting with a map, kneeling, protecting, and hand-to-heart poses. Weighted body blending and a single face overlay avoid duplicate faces during transitions. Cutscenes are real-time staging with captions, rather than lip-synced video.
 
 ## Hero motion sheets
 
@@ -30,3 +32,4 @@ Transparent four-by-four complete head-and-shoulders sheet. Row one: Shiva, Vish
 Transparent four-column, two-row sheet. Top row: kind mother in a maroon sari, newspaper editor with glasses, elderly temple stranger in a shawl, Sri Lankan village chief. Bottom row: white-bearded saffron-robed sage, protective golden cobra, dignified pale Nandi with bells, collective memorial portrait of six expedition researchers. Original character designs; no personal reference identities beyond the two protagonists.
 
 Every dialogue portrait is exported separately and displayed with containment rather than sheet-position offsets.
+

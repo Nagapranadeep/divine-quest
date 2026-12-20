@@ -23,7 +23,7 @@ const Mission={
  if(this.config.type==='runes'&&t.order!==this.sequence){toast(level===16?'Align creation, craft, then preservation.':'Read the inscription: water, moon, serpent.');return true}
  t.done=true;this.sequence++;this.stamina=Math.min(100,this.stamina+20);burst(t.x,t.y-50,'#9af5d5',24);tone(560,.35,.07);toast(this.config.action+' · '+t.label);
  if(this.config.type==='bridge'){const gap=[[820,145],[1730,150],[2620,160]][t.order];platforms.push({x:gap[0],y:GROUND,w:gap[1],h:23})}
- if(this.config.type==='nandi'&&this.tasks.every(t=>t.done)){this.boss.pacified=true;this.boss.phase='rest';toast('Nandi bows. The guardian’s trust is earned.');showDialogue([['Nandi','You chose patience over possession. Pass with my blessing.']])}
+ if(this.config.type==='nandi'&&this.tasks.every(t=>t.done)){this.boss.pacified=true;this.boss.phase='rest';toast('Nandi bows. The guardian’s trust is earned.');showDialogue([['Nandi','You chose patience over possession. Pass with my blessing.']],null,{phase:'end',type:'guardian'})}
  if(this.config.type==='moments'){const partner=active?'Naga':'Samanvitha';showDialogue([[partner,this.config.moments?.[t.order]||'Whatever the next path holds, we walk it together.']])}
  this.hud();return true}
  if(Math.abs(player.x-3350)<150){if(this.ready())finishLevel();else toast(this.config.goal);return true}
