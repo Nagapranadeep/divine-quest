@@ -108,3 +108,7 @@ CHAPTERS[0].mid.unshift(['Expedition record','Six researchers entered the chambe
 MISSION_CONFIG[5].enemies.push(['spider',1450]);
 MISSION_CONFIG[12].enemies.push(['wolf',1450]);
 MISSION_CONFIG[14].enemies.push(['spider',2400]);
+CHAPTERS[15].choice=['Reject Lilith’s bargain','Ask what her power would cost'];
+CHAPTERS[15].reply=[['Lilith','Then take the hard road. Asmodeus waits beyond the flame.'],['Lilith','Only the freedom of those who trust you. Is that truly too much?']];
+CHAPTERS[17].choice=['Promise to free Rama from the corruption','Ask Rama to fight the darkness with you'];
+CHAPTERS[17].reply=[['Naga','I will break those seals. You are not the darkness around you.'],['Rama','Then give me something real to hold on to. Break the mirrors, and I will try.']];
