@@ -22,9 +22,9 @@ This is a condensed adaptation, not a word-for-word reproduction of every manusc
 
 ## Realistic animation and portraits
 
-The hero atlases use the latest user-supplied couple photograph as a likeness reference. Each contains eight walking poses plus idle, ascent, apex, and landing, with natural adult proportions and a shared padded foot baseline. Motion uses speed-dependent gait, blended transitions, independent companion movement, landing compression, and attack/dodge effects.
+The protagonists use complete painted figures based on the supplied couple photograph and accepted sprite-sheet style. Head, neck, and body are drawn together; detached head overlays are not used in gameplay or cutscenes. Each hero has eight actual wardrobe variants: city, rain, field, camp, dive, stealth, winter, and ritual. Four full-body poses per outfit are blended for locomotion and action; these are stylized animation, not motion capture. Physical scale and foot baselines are normalized across outfits. Personal photographs and video are not distributed.
 
-Naga and Samanvitha use canonical illustrated heads designed from the supplied reference, matching the painted bodies. These same designs are anchored to every walking, jumping, combat, acting, and title pose, with generated head regions masked out. Dialogue uses contained illustrated portraits. Personal photographs and video are not distributed.
+Twelve illustrated locations replace the repeated jungle backdrop: old-town temple street, flooded village, jungle crossing, riverside home, expedition camp, submerged sanctuary, mountain, serpent archive, guardian court, Cortex outpost, inner sanctum, and abyss. Chapters choose their setting and clothing together; weather and platform palettes follow the location. Cutscene staging leaves feet above the captions.
 
 Combat has anticipation, a single damage contact, recovery, three-hit combos, cancellable dodges, hit reactions, and velocity-based knockback. In-engine cutscenes stage both heroes with camera movement, body acting, props, and timed captions. Skipping preserves story choices. Rescue, bridge, camp, conduit, peaceful guardian, and rewind beats follow the actual mission state; the final rewind changes the world once.
 
@@ -37,7 +37,9 @@ Serve this folder with python -m http.server 8000. No build step, backend, API k
 - story.js / saga.js: dialogue, adaptation, and cast audit
 - missions.js: objectives, combat, enemies, bosses, and abilities
 - actors.js: hero animation and equipment rendering
-- identity.js / identity-data.js: canonical illustrated heads and per-pose anchors
+- wardrobe.js: complete character poses and chapter outfits
+- locations.js: chapter environments and weather
+- quest-flow.js: contextual objective props, repair visuals, and next-objective directions
 - combat.js: timed contacts, combos, knockback, and rewind
 - cinematics.js / story-sync.js: staged cutscenes and objective-linked story timing
 - game.js: fixed-step platform physics, input, camera, audio, UI, and persistence

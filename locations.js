@@ -1,0 +1,8 @@
+'use strict';
+const Locations={images:{},
+ name(){if(level===0)return'city';if(level===1)return'village';if(level===2)return'jungle';if(level===3)return'ocean';if(level===4)return'camp';if(level===5)return'cave';if([11,18,25].includes(level))return'home';if([14,15,19,21,22,23].includes(level))return'abyss';if([7,20,24].includes(level))return'outpost';return{mountain:'mountain',sanctum:'sanctum',temple:'temple',cave:'cave',ruins:'outpost',dawn:'home',jungle:'jungle',rain:'village',ocean:'ocean',camp:'camp'}[CHAPTERS[level]?.theme]||'temple'},
+ draw(){const im=this.images[this.name()];if(!im?.complete||!im.naturalWidth)return false;const ratio=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*ratio,h=im.naturalHeight*ratio,shift=cam*.09;g.drawImage(im,-shift,(H-h)/2,w,h);if(w-shift<W)g.drawImage(im,w-shift,(H-h)/2,w,h);return true}
+};
+for(const name of ['city','village','jungle','home','camp','ocean','mountain','cave','temple','outpost','sanctum','abyss']){const im=new Image();im.src='assets/location-'+name+'.webp';Locations.images[name]=im}
+function background(){if(!Locations.draw()){backgroundFallback();return}const name=Locations.name();if(name==='village'){g.strokeStyle='#c4e5ee55';g.lineWidth=1;g.beginPath();for(let i=0;i<95;i++){const x=(hash(i)*W-time*220%W+W)%W,y=(hash(i+100)*H+time*470)%H;g.moveTo(x,y);g.lineTo(x-8,y+22)}g.stroke()}if(name==='ocean')for(let i=0;i<30;i++)ellipse((hash(i)*W+time*9)%W,(hash(i+22)*H-time*29%H+H)%H,2+hash(i)*3,2+hash(i)*3,'#cdf6ff66');if(name==='mountain')for(let i=0;i<55;i++)ellipse((hash(i)*W+time*24)%W,(hash(i+12)*H+time*31)%H,1.3,1.3,'#f2f7ffff');if(name==='camp')for(let i=0;i<23;i++)glow((hash(i)*W+Math.sin(time+i)*25),270+hash(i+12)*240,4+Math.sin(time*2+i)*2,'#e2ed8166')}
+

@@ -1,6 +1,10 @@
 # Character artwork specifications
 
-Built-in image generation supplies painted body poses and two canonical illustrated heads resembling the reference couple. No photographic face cutouts are used. Per-pose anchors keep these same painted designs through locomotion, combat, cutscenes, and the title screen. The original personal photographs and video are not distributed.
+Built-in image generation supplies complete painted character figures resembling the reference couple. Head and body are rendered together with natural anatomy. No photographic face cutouts or detached head overlays are used in gameplay, cutscenes, or the title screen. Original personal photographs and video are not distributed. Earlier separate illustrated heads are retained for contained dialogue portraits.
+
+Current production wardrobe: four columns by eight rows per hero. Rows: city casual, waterproof rain clothes, expedition field gear, comfortable camp knitwear, dive suit with oxygen tank, dark stealth clothes, insulated winter coat, ivory ceremonial clothes. Columns: attentive idle, two walking contacts, and dynamic reaching lunge. Blended poses supply locomotion and action. The source atlas rows are not uniformly spaced, so packing isolates the 32 connected character figures and groups them into rows instead of cutting a uniform grid. This avoids stray neighboring shoes, clipped heads, and shifting foot baselines.
+
+Current environments: twelve standalone landscape plates packed from three generated four-panel atlases. Settlements: city, village, jungle, home. Wilderness: camp, ocean, mountain, cave. Mythic: temple, outpost, sanctum, abyss. Chapters select explicit locations rather than recoloring the same forest. Rain, snow, bubbles, fireflies, and terrain palettes supplement the plates.
 
 Combat atlases contain twelve poses per hero: ready, anticipation, swing, extension, follow-through, recovery, reverse swing, overhead, dodge, dodge recovery, hurt, and block. An acting atlas supplies listening, reaching, sitting with a map, kneeling, protecting, and hand-to-heart poses. Weighted body blending and a single face overlay avoid duplicate faces during transitions. Cutscenes are real-time staging with captions, rather than lip-synced video.
 

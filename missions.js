@@ -50,7 +50,7 @@ const Mission={
  this.shots=this.shots.filter(s=>s.life>0);this.hud();
  },
  draw(){if(!this.config)return;for(const t of this.tasks){const x=t.x-cam;if(x< -100||x>W+100)continue;const color=t.done?'#9fd2ac':'#e8c689';glow(x,t.y-43,50,t.done?'#90d9b122':'#e8c68922');
- if(this.config.type==='rescue'){ellipse(x,t.y-53,7,8,'#ba9470');line([[x,t.y-43],[x,t.y-16]],'#bca782',12);line([[x-5,t.y-16],[x-9,t.y]],'#586b5a',6);line([[x+5,t.y-16],[x+9,t.y]],'#586b5a',6)}else{rect(x-17,t.y-34,34,34,'#294c43');line([[x-17,t.y-34],[x+17,t.y-34]],color,2);g.font='18px Georgia';g.textAlign='center';g.fillStyle=color;g.fillText(t.done?'✓':this.config.symbols?.[t.order]||'✧',x,t.y-10);g.textAlign='left'}
+ if(this.config.type==='rescue'){ellipse(x,t.y-53,7,8,'#ba9470');line([[x,t.y-43],[x,t.y-16]],'#bca782',12);line([[x-5,t.y-16],[x-9,t.y]],'#586b5a',6);line([[x+5,t.y-16],[x+9,t.y]],'#586b5a',6)}else{Quest.drawTask(t,x,color)}
  if(!t.done){label(x,t.y-68,t.label);if(Math.abs(player.x-t.x)<95&&Math.abs(player.y-t.y)<125)label(x,t.y-92,'E · '+(t.who!==undefined?(t.who?'SAMANVITHA':'NAGA'):this.config.action).toUpperCase())}}
  if(this.config.type==='dive')for(const x of [400,1000,1950,2800])for(let i=0;i<7;i++)ellipse(x-cam+Math.sin(time+i)*8,GROUND-(time*70+i*28)%330,3,3,'#a2eaf688');
  if(this.config.type==='defense'&&this.wave>0&&(this.wave<3||this.enemies.some(e=>!e.dead)))for(const x of [995,1700]){glow(x-cam,420,90,'#ffb76b22');line([[x-cam,300],[x-cam,520]],'#f2b86c88',4)}
@@ -85,3 +85,4 @@ const MISSION_CONFIG=[
  {type:'conduits',goal:'Disable all three shield conduits with E, then defeat Rishi with F.',action:'Shield conduit broken',nodes:[[2810,520,'Left conduit'],[3030,520,'Heart conduit'],[3280,520,'Right conduit']],enemies:[['guard',1250],['guard',2200]],boss:'rishi',bossName:'RISHI · CORTEX DIRECTOR'},
  {type:'moments',goal:'Meet your friends at the three riverside stops. Press E to share a moment.',action:'Memory shared',nodes:[[500,520,'A promise kept'],[1450,520,'A quiet afternoon'],[2400,520,'The next map']],moments:['No traps. No secret doors. Just a moment for us.','You remembered the ice cream. I am impressed.','There is another chapter waiting. We face it together.'],enemies:[]}
 ];
+

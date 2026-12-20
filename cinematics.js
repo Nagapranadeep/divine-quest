@@ -14,20 +14,20 @@ const Cinematic={running:false,elapsed:0,shot:0,lineTime:0,lineDuration:3,phase:
  if(['arrival','umbrella','summit','alliance','rescue','charge'].includes(this.type)&&!end&&t<2.8){n.x=lerp(W*.14,W*.43,progress);s.x=lerp(W*.32,W*.61,progress);n.vx=s.vx=100;s.face=1}
  if(level===0&&['Naga’s mother','The editor'].includes(this.speaker)){n.x=W*.4;s.x=W*.59;n.vx=s.vx=0;n.actingPose=0;s.actingPose=4}
  if(this.type==='umbrella'){n.x=W*.46;s.x=W*.55;n.actingPose=0;s.actingPose=4;if(t<2.5){n.x-=110*(1-progress);s.x-=110*(1-progress);n.vx=s.vx=70;s.face=1}}
- if(this.type==='bridge'){n.x=W*.36;s.x=W*.46;if(end||this.phase==='mid'){const p=smooth(clamp((t-.7)/2.2,0,1));s.x=lerp(W*.38,W*.64,p);s.y=GROUND-Math.sin(p*Math.PI)*94;s.vy=p<.5?-240:240;s.grounded=p===0||p===1;s.vx=p<1?110:0;s.face=1;n.actingPose=1;if(t>3.1){n.x=lerp(W*.36,W*.57,smooth((t-3.1)/1.5));n.vx=100}}else{n.actingPose=1;s.actingPose=5}}
+ if(this.type==='bridge'){n.x=W*.36;s.x=W*.46;if(end||this.phase==='mid'){const p=smooth(clamp((t-.7)/2.2,0,1));s.x=lerp(W*.38,W*.64,p);s.y=GROUND-Math.sin(p*Math.PI)*94;s.vy=p<.5?-240:240;s.grounded=p===0||p===1;s.vx=p<1?110:0;s.face=1;n.actingPose=1;if(t>3.1){n.x=lerp(W*.36,W*.57,smooth((t-3.1)/1.5));n.vx=100}}else{n.actingPose=0;s.actingPose=4}}
  if(this.type==='camp'){n.x=W*.39;s.x=W*.61;n.actingPose=2;s.actingPose=6;n.y=s.y=GROUND-2;this.camera.target=W/2}
  if(['archive','forge','elements','door','rebuild'].includes(this.type)){n.actingPose=this.speaker==='Naga'?1:0;s.actingPose=this.speaker==='Samanvitha'?5:4;if(this.type==='rebuild'){n.actingPose=3;s.actingPose=7}}
- if(this.type==='dive'){n.y=GROUND-68+Math.sin(t*1.5)*10;s.y=GROUND-55+Math.sin(t*1.5+1)*10;n.actingPose=8;s.actingPose=9;n.grounded=s.grounded=false;n.vy=s.vy=0}
+ if(this.type==='dive'){n.y=GROUND-68+Math.sin(t*1.5)*10;s.y=GROUND-55+Math.sin(t*1.5+1)*10;n.actingPose=8;s.actingPose=9;n.face=s.face=1;n.x=W*.35;s.x=W*.62;n.grounded=s.grounded=false;n.vy=s.vy=0}
  if(this.type==='guardian'){n.x=W*.31;s.x=W*.45;n.actingPose=end?3:10;s.actingPose=end?7:11;if(end){n.y+=3;s.y+=3}}
  if(this.type==='rescue'&&end){n.x=W*.39;s.x=W*.55;n.actingPose=3;s.actingPose=5}
  if(['home','grief'].includes(this.type)){n.actingPose=this.type==='grief'?10:1;s.actingPose=this.type==='grief'?11:5;n.x=W*.44;s.x=W*.56;if(this.type==='home'&&end&&t>1.8){n.x=W*.46;s.x=W*.54}}
- if(['confront','abyss','mirror','illusion','rewind','collapse','charge'].includes(this.type)){n.x=W*.32;s.x=W*.46;n.actingPose=8;s.actingPose=9;if(this.phase==='end'){n.actingPose=10;s.actingPose=11}if(this.type==='collapse'&&end&&this.text.includes('Run')){n.actingPose=s.actingPose=undefined;n.face=s.face=1;n.x=lerp(W*.30,W*.74,smooth(this.lineTime/4));s.x=n.x+W*.12;n.vx=s.vx=160}}
+ if(['confront','abyss','mirror','illusion','rewind','collapse','charge'].includes(this.type)){n.x=W*.31;s.x=W*.48;n.face=s.face=1;n.actingPose=0;s.actingPose=4;if(this.phase==='end'){n.actingPose=10;s.actingPose=11}if(this.type==='collapse'&&end&&this.text.includes('Run')){n.actingPose=s.actingPose=undefined;n.face=s.face=1;n.x=lerp(W*.30,W*.74,smooth(this.lineTime/4));s.x=n.x+W*.12;n.vx=s.vx=160}}
  for(const a of this.cast)animateActor(a,dt);
  if(this.lineTime>=this.lineDuration)nextDialogue();
  },
- draw(){if(!this.running)return;const oldCam=cam;cam=0;g.save();background();const t=this.elapsed,end=this.phase==='end';g.fillStyle='#071e2435';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.55);g.scale(this.camera.zoom,this.camera.zoom);g.translate(-this.camera.x,-H*.55);
+ draw(){if(!this.running)return;const oldCam=cam;cam=0;g.save();background();const t=this.elapsed,end=this.phase==='end';g.fillStyle='#071e2435';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.55);g.scale(this.camera.zoom,this.camera.zoom);g.translate(-this.camera.x,-H*.55-55);
  // Physical staging remains visible behind the caption strip.
- rect(0,GROUND+1,W,120,CHAPTERS[level].theme==='mountain'?'#70868b':'#1d3931');line([[0,GROUND],[W,GROUND]],'#9cae8877',3);
+ rect(0,GROUND+1,W,120,({mountain:'#70868b',ocean:'#355e67',village:'#405352',city:'#746e5d',home:'#77715b',camp:'#554d35',outpost:'#343d44',abyss:'#332b3b',sanctum:'#344d58'}[Locations.name()]||'#435544'));line([[0,GROUND],[W,GROUND]],'#9cae8877',3);
  if(this.type==='bridge'){rect(W*.47,GROUND,W*.18,120,'#154f5b');const complete=end||this.phase==='mid';for(let i=0;i<9;i++){const x=W*.46+i*W*.024;if(complete||i<2)rect(x,GROUND-3,W*.020,7,'#8b7c58')}line([[W*.44,GROUND-45],[W*.55,GROUND-25],[W*.69,GROUND-45]],'#c5b58e',3)}
  if(this.type==='camp'){const x=W/2;for(let i=0;i<5;i++)line([[x-25,GROUND-3-i],[x+25,GROUND-13+i]],'#65513c',4);for(let i=0;i<7;i++)ellipse(x+Math.sin(t*4+i)*10,GROUND-22+Math.sin(t*5+i)*8,5,20,'#f1b565b0');glow(x,GROUND-35,150,'#edac4b33');for(let i=0;i<12;i++)ellipse(x+Math.sin(i+t)*20,GROUND-20-(t*23+i*11)%120,1.4,1.4,'#ffce83')}
  if(['archive','door','forge','elements','abyss'].includes(this.type)){const x=W*.71;temple(x,GROUND,1.05,'#4c6556');glow(x,GROUND-95,100,end?'#9cffe87a':'#7bd9e62c');for(let i=0;i<(this.type==='door'?6:3);i++){const px=x-47+i*18;ellipse(px,GROUND-154,5,5,end?'#b6f5cd':'#a1916a')}if(this.type==='forge'){g.save();g.translate(x,GROUND-88);g.rotate(t*.7);g.strokeStyle='#f2d489';g.lineWidth=4;g.beginPath();g.arc(0,0,23,0,Math.PI*2);g.stroke();g.restore()}}
@@ -43,3 +43,5 @@ const Cinematic={running:false,elapsed:0,shot:0,lineTime:0,lineDuration:3,phase:
  g.restore();rect(0,0,W,37,'#031114');rect(0,H-45,W,45,'#031114');g.font='10px sans-serif';g.fillStyle='#d5c194';g.fillText(CHAPTERS[level].title.toUpperCase(),22,23);g.fillStyle='#a5b6ab';g.textAlign='right';g.fillText('ANIMATED SCENE · ENTER NEXT · ESC SKIP',W-20,23);g.textAlign='left';const fade=1-smooth(this.elapsed/.35);if(fade>0){g.globalAlpha=fade;rect(0,0,W,H,'#071719');g.globalAlpha=1}g.restore();cam=oldCam;
  }
 };
+
+
