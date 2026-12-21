@@ -26,7 +26,7 @@ const Mission={
  if(this.config.type==='nandi'&&this.tasks.every(t=>t.done)){this.boss.pacified=true;this.boss.phase='rest';toast('Nandi bows. The guardian’s trust is earned.');showDialogue([['Nandi','You chose patience over possession. Pass with my blessing.']],null,{phase:'end',type:'guardian'})}
  if(this.config.type==='moments'){const partner=active?'Naga':'Samanvitha';showDialogue([[partner,this.config.moments?.[t.order]||'Whatever the next path holds, we walk it together.']])}
  this.hud();return true}
- if(Math.abs(player.x-3350)<150){if(this.ready())finishLevel();else toast(this.config.goal);return true}
+ if(Math.abs(player.x-3350)<150){if(this.ready())finishLevel();else toast('Still required: '+QuestGuide.target().label+'. Open Tasks & clues for directions.');return true}
  return false},
  update(dt){if(!this.config)return;this.cooldown=Math.max(0,this.cooldown-dt);this.specialCooldown=Math.max(0,this.specialCooldown-dt);this.dodgeCooldown=Math.max(0,this.dodgeCooldown-dt);this.stamina=Math.min(100,this.stamina+dt*17);this.shake=Math.max(0,this.shake-dt);this.hitStop=Math.max(0,this.hitStop-dt);player.attackT=Math.max(0,(player.attackT||0)-dt);player.dodgeT=Math.max(0,(player.dodgeT||0)-dt);
  if(keys.KeyF&&this.cooldown<=0&&this.stamina>=14)this.attack();

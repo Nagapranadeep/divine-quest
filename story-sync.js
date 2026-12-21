@@ -1,6 +1,6 @@
 'use strict';
 // Scene timing and claims are tied to actual mission state and available equipment.
-const StoryRules={shouldMid(){const n=Mission.tasks.filter(t=>t.done).length,c=Mission.config;if(!c)return false;if(c.type==='defense')return Mission.ready();if(level===3)return n>=2;if(level===10)return n===3;if(level===24)return player.x>2700;if(c.boss)return player.x>2680;if(c.type==='moments')return n>=1;return n>=1&&player.x>1000}};
+const StoryRules={shouldMid(){const c=Mission.config;if(!c||!Campaign.ready()||!Mission.tasks.every(t=>t.done))return false;if(c.boss)return c.type==='conduits'||player.x>2680;return Mission.ready()}};
 CHAPTERS[0].mid=[['Expedition record','Six researchers entered the chamber. The guardian woke when we tried to remove the Linga. Preserve it where it belongs.'],['Samanvitha','The records explain what happened. We need the photograph, the six-symbol rubbing, and the blue-stone trace.'],['Naga','Evidence first. We will let it tell the story.']];
 CHAPTERS[1].mid=[['Samanvitha','We have reached the first villager. Others are still waiting near the flooded steps.'],['Naga','We shelter them together. Nobody gets left behind.']];
 CHAPTERS[1].choice=['Give the child our umbrella','Let Samanvitha lead the rescue'];CHAPTERS[1].reply=[['Naga','The child can keep the umbrella. We will guide the others through the rain.'],['Samanvitha','I will find the safest path. Keep those restless spirits away from the villagers.']];
@@ -16,3 +16,17 @@ MISSION_CONFIG[20].clearEnemies=true;
 CHAPTERS[8].reply=[['Nandi','Your purpose is clear. Let the three peace seals prove your patience.'],['Samanvitha','We came to understand this place, not own it. Keep our weapons lowered and light the seals.']];
 CHAPTERS[24].mid=[['Rama','The corruption is bound to the three seals. Break them before you face Rishi.'],['Samanvitha','And if he turns back time, we keep what we learned. The rift cannot sustain it twice.']];
 
+
+// Preparation instructions belong before the task; follow-up scenes acknowledge completion.
+CHAPTERS[0].mid[1][1]='We recovered the photograph, the six-symbol rubbing, and the blue-stone trace. Together they explain what happened.';
+CHAPTERS[1].mid=[['Samanvitha','The child, the elder, and the lantern keeper are all sheltered. Nobody was left behind.'],['Naga','Now we can face the next part of the journey together.']];
+CHAPTERS[1].choice=['Leave the child our umbrella','Thank Samanvitha for guiding the rescue'];CHAPTERS[1].reply=[['Naga','Keep the umbrella. We will find our own way through the rain.'],['Samanvitha','We brought everyone to shelter together. That is what matters.']];
+CHAPTERS[5].mid=[['Samanvitha','Water, moon, serpent: all three runes are aligned, and the lens is charged. The archive is open.'],['Naga','We can finally read the complete pattern.']];
+CHAPTERS[8].mid=[['Nandi','All three peace seals are lit. You have proved your patience. What purpose will you carry forward?']];CHAPTERS[8].reply=[['Nandi','Then carry that promise with you. Your actions have earned passage.'],['Samanvitha','The seals proved our purpose. We will keep protecting this place.']];
+CHAPTERS[13].intro.push(['Samanvitha','My crystal carries the water seal. Naga must take the fire gate. Follow each labelled seal and switch with Q.']);
+CHAPTERS[13].mid=[['Samanvitha','Every elemental seal is restored. Fire and water are balanced again.'],['Naga','The trial needed both of us. Now the way is open.']];
+CHAPTERS[14].intro.push(['Protective serpent','Free all three trapped envoys with E. Their lights mark the passage.']);CHAPTERS[14].mid=[['Protective serpent','All three envoys are free. The Nagas can guide you through the safe passage.'],['Nandi','You judged their choices, not their form.']];
+CHAPTERS[16].mid=[['Samanvitha','Creation, craft, preservation: the mechanisms are aligned and the Chakra is recovered.'],['Vishwakarma','You followed the plan. Carry the forged light responsibly.']];
+CHAPTERS[17].intro.push(['Samanvitha','Break the three dark seals around Rama before fighting him. They power his shield.']);CHAPTERS[17].mid=[['Rama','The dark seals have broken. I can hear you through the corruption.'],['Samanvitha','His shield is down. We can break the hold on him now.']];
+CHAPTERS[20].intro.push(['Samanvitha','Unlock all three cells with E and defeat the guards. Nobody leaves until every prisoner is free.']);CHAPTERS[20].mid=[['Samanvitha','The cells are open, the prisoners are free, and the guards are defeated. We can leave together.']];
+CHAPTERS[24].intro.push(['Rama','Break all three seals before facing Rishi. They power his shield.']);CHAPTERS[24].mid=[['Rama','All three seals are broken. Rishi’s shield is gone.'],['Samanvitha','If he turns back time, we keep what we learned. The rift cannot sustain it twice.']];
