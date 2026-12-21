@@ -1,12 +1,12 @@
 'use strict';
 // In-engine scenes: choreographed actors, camera moves, props, weather and timed captions.
 // Gameplay state is frozen throughout; scenes never secretly complete an objective.
-const Cinematic={running:false,elapsed:0,shot:0,lineTime:0,lineDuration:3,phase:'event',type:'arrival',camera:{x:0,zoom:1},speaker:'',
+const Cinematic={autoPlay:false,running:false,elapsed:0,shot:0,lineTime:0,lineDuration:3,phase:'event',type:'arrival',camera:{x:0,zoom:1},speaker:'',
  plans:['arrival','umbrella','bridge','dive','camp','archive','door','confront','guardian','summit','collapse','home','grief','elements','alliance','abyss','forge','mirror','rebuild','confront','rescue','charge','illusion','charge','rewind','home'],
- start(lines,options={}){this.running=true;this.elapsed=0;this.shot=0;this.lineTime=0;this.phase=options.phase||'event';this.type=options.type||this.plans[level]||'arrival';this.camera={x:W/2,zoom:1.08};this.cast=[this.actor(0,W*.38),this.actor(1,W*.62)];document.body.classList.add('cutscene');$('skipScene').hidden=false;$('nextBtn').textContent='Next shot ↵';keys={}},
+ start(lines,options={}){this.running=true;this.elapsed=0;this.shot=0;this.lineTime=0;this.phase=options.phase||'event';this.type=options.type||this.plans[level]||'arrival';this.camera={x:W/2,zoom:1.08};this.cast=[this.actor(0,W*.38),this.actor(1,W*.62)];document.body.classList.add('cutscene');$('skipScene').hidden=false;$('autoScene').hidden=false;$('nextBtn').textContent='Next shot ↵';keys={}},
  actor(who,x){return{x,y:GROUND,vx:0,vy:0,grounded:true,face:who?-1:1,anim:{speed:0,air:0,land:0,phase:0},who,scale:1.42}},
  caption(speaker,text){this.speaker=speaker;this.text=text;this.shot++;this.lineTime=0;this.lineDuration=clamp(1.7+text.length/48,2.8,5);this.camera.target=speaker==='Naga'?W*.43:speaker==='Samanvitha'?W*.57:W/2},
- finish(){this.running=false;document.body.classList.remove('cutscene');$('skipScene').hidden=true;keys={}},
+ finish(){this.running=false;document.body.classList.remove('cutscene');$('skipScene').hidden=true;$('autoScene').hidden=true;keys={}},
  skip(){if(!this.running)return;dialogueQueue=[];nextDialogue()},
  advance(){if(this.running)nextDialogue()},
  update(dt){if(!this.running||paused||$('modal').open||choicePending)return;this.elapsed+=dt;this.lineTime+=dt;const t=this.elapsed,n=this.cast[0],s=this.cast[1],end=this.phase==='end',progress=smooth(t/2.8);this.camera.x=lerp(this.camera.x,this.camera.target||W/2,1-Math.exp(-dt*2));this.camera.zoom=lerp(this.camera.zoom,this.shot%3===1?1.16:1.32,1-Math.exp(-dt*.8));
@@ -23,7 +23,7 @@ const Cinematic={running:false,elapsed:0,shot:0,lineTime:0,lineDuration:3,phase:
  if(['home','grief'].includes(this.type)){n.actingPose=this.type==='grief'?10:1;s.actingPose=this.type==='grief'?11:5;n.x=W*.44;s.x=W*.56;if(this.type==='home'&&end&&t>1.8){n.x=W*.46;s.x=W*.54}}
  if(['confront','abyss','mirror','illusion','rewind','collapse','charge'].includes(this.type)){n.x=W*.31;s.x=W*.48;n.face=s.face=1;n.actingPose=0;s.actingPose=4;if(this.phase==='end'){n.actingPose=10;s.actingPose=11}if(this.type==='collapse'&&end&&this.text.includes('Run')){n.actingPose=s.actingPose=undefined;n.face=s.face=1;n.x=lerp(W*.30,W*.74,smooth(this.lineTime/4));s.x=n.x+W*.12;n.vx=s.vx=160}}
  Acting.apply(this,dt);for(const a of this.cast)animateActor(a,dt);
- if(this.lineTime>=this.lineDuration)nextDialogue();
+ if(this.autoPlay&&this.lineTime>=this.lineDuration)nextDialogue();
  },
  draw(){if(!this.running)return;const oldCam=cam;cam=0;g.save();background();const t=this.elapsed,end=this.phase==='end';g.fillStyle='#071e2435';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.55);g.scale(this.camera.zoom,this.camera.zoom);g.translate(-this.camera.x,-H*.55-55);
  // Physical staging remains visible behind the caption strip.
@@ -36,13 +36,14 @@ const Cinematic={running:false,elapsed:0,shot:0,lineTime:0,lineDuration:3,phase:
  if(this.type==='rescue'&&end){const px=lerp(W*.73,W*.65,smooth(t/2));const bob=Math.sin(t*5)*1.5;ellipse(px,GROUND-97+bob,10,12,'#bd9772');line([[px,GROUND-80+bob],[px,GROUND-35]],'#bdab80',19);line([[px-6,GROUND-33],[px-10+Math.sin(t*5)*5,GROUND]],'#5c796d',8);line([[px+6,GROUND-33],[px+10-Math.sin(t*5)*5,GROUND]],'#5c796d',8);line([[px-4,GROUND-70],[px-28,GROUND-65]],'#b88e6c',6)}
  if(this.type==='guardian'&&ActorArt.enemies.complete&&ActorArt.enemies.naturalWidth){const x=W*.73;glow(x,GROUND-65,130,'#99d9b233');g.drawImage(ActorArt.enemies,(end?3:0)*256,2*256,256,256,x-105,GROUND-210,210,210)}
  const villain=['confront','abyss','mirror','illusion','rewind','charge','collapse'].includes(this.type);if(villain){const x=W*.76;if(this.type==='mirror'){const a=this.actor(0,x);a.actingPose=end?3:8;a.face=-1;character(x,GROUND,0,0,0,-1,1.5,a)}else if(Mission.boss&&!end){Mission.drawEnemy({...Mission.boss,x,dead:false,pacified:false,phase:'windup',timer:1,hurt:0})}else if(!end&&ActorArt.enemies.complete)g.drawImage(ActorArt.enemies,0,3*256,256,256,x-95,GROUND-190,190,190);if(this.type==='illusion')for(const dx of [-65,65]){g.globalAlpha=.15;g.drawImage(ActorArt.bosses,2*256,0,256,256,x-70+dx,GROUND-170,140,170);g.globalAlpha=1}if(Mission.config.type==='conduits'&&!Mission.tasks.every(t=>t.done)){g.strokeStyle='#9cbeee77';g.lineWidth=3;g.beginPath();g.ellipse(x,GROUND-90,69+Math.sin(t*3)*3,107,0,0,Math.PI*2);g.stroke()}}
- Acting.scenery(this);for(const a of this.cast)character(a.x,a.y,a.who,0,a.vx,a.face,a.scale,a);Acting.props(this);
+ Elements.cinematic(this);Acting.scenery(this);for(const a of this.cast)character(a.x,a.y,a.who,0,a.vx,a.face,a.scale,a);Acting.props(this);
  if(this.type==='umbrella'){const held=Acting.hand(this.cast[0]),x=held.x,y=held.y-104;g.save();g.translate(x,y);g.rotate(Math.sin(t)*.015);g.fillStyle='#405c59';g.beginPath();g.moveTo(-105,0);g.bezierCurveTo(-85,-97,85,-97,105,0);g.quadraticCurveTo(76,-15,52,0);g.quadraticCurveTo(25,-15,0,0);g.quadraticCurveTo(-25,-15,-52,0);g.quadraticCurveTo(-76,-15,-105,0);g.fill();line([[0,-73],[0,0],[0,100],[10,106],[17,99]],'#bfae82',3);for(const dx of [-52,52])line([[0,-73],[dx,-12]],'#8fa49c',1);g.restore()}
  if(this.type==='collapse'&&end&&this.text.includes('Run')){for(let i=0;i<16;i++){const x=(i*137)%W,y=(this.lineTime*130+i*90)%GROUND;rect(x,y,8+hash(i)*12,7+hash(i)*13,'#8a9d7a');glow(W*.73,GROUND-75,120,'#9ffff144')}}
  if(this.type==='rewind'){g.save();g.globalAlpha=.2+.12*Math.sin(t*4);for(let i=0;i<6;i++){g.strokeStyle='#b2c9fa';g.beginPath();g.arc(W/2,GROUND-80,55+i*25+(t*20)%25,0,Math.PI*2);g.stroke()}g.restore()}
  g.restore();rect(0,0,W,37,'#031114');rect(0,H-45,W,45,'#031114');g.font='10px sans-serif';g.fillStyle='#d5c194';g.fillText(CHAPTERS[level].title.toUpperCase(),22,23);g.fillStyle='#a5b6ab';g.textAlign='right';g.fillText('ANIMATED SCENE · ENTER NEXT · ESC SKIP',W-20,23);g.textAlign='left';const fade=1-smooth(this.elapsed/.35);if(fade>0){g.globalAlpha=fade;rect(0,0,W,H,'#071719');g.globalAlpha=1}g.restore();cam=oldCam;
  }
 };
+
 
 
 

@@ -26,10 +26,8 @@ const Acting={
  // A gesture changes the arms while seated without replacing the seated base.
  if(scene.type!=='camp')for(const a of scene.cast)a.gesture='';
  },
- hand(a,side='right'){const h=a.rigHands?.[side]||a.rigHand||{x:28,y:-88};return{x:a.x+h.x*a.scale*a.face,y:a.y+h.y*a.scale}},
- scenery(scene){if(scene.type==='camp')for(const a of scene.cast){const x=a.x;line([[x-28,GROUND-55],[x+28,GROUND-55]],'#79644d',8);line([[x-21,GROUND-53],[x+21,GROUND]],'#62503d',5);line([[x+21,GROUND-53],[x-21,GROUND]],'#62503d',5)}},
- props(scene){const t=scene.elapsed,n=scene.cast[0],s=scene.cast[1];for(const a of scene.cast){const h=this.hand(a);if(a.performance==='read'){const left=this.hand(a,'left'),right=this.hand(a,'right'),cx=(left.x+right.x)/2,cy=(left.y+right.y)/2,span=Math.hypot(right.x-left.x,right.y-left.y);g.save();g.translate(cx,cy);let angle=Math.atan2(right.y-left.y,right.x-left.x);if(a.face<0)angle+=Math.PI;g.rotate(angle);rect(-span/2,-17,span,24,'#d4bd8c');line([[-span*.4,-8],[span*.4,-8]],'#7c8062',1);line([[-span*.15,-15],[-span*.05,5]],'#9d9574',1);g.restore()}if(['offer','reach'].includes(a.performance)&&['forge','door','elements','archive','summit'].includes(scene.type)){glow(h.x,h.y,32,'#83e8de44');ellipse(h.x,h.y,5+Math.sin(t*3)*1.2,5,'#baf7df')}}
- if(scene.type==='camp'){for(const a of scene.cast){const h=this.hand(a);line([[h.x,h.y],[h.x+a.face*28,h.y+6]],'#c6b897',2)}}
- }
+ hand(a,side='right'){const h=a.spriteHands?.[side]||a.spriteHand||{x:28,y:-88};return{x:a.x+h.x*a.scale*a.face,y:a.y+h.y*a.scale}},
+ scenery(){},
+ props(){}
 };
 

@@ -6,7 +6,7 @@ A 26-chapter browser adventure starring Naga and Samanvitha, adapted from the su
 
 ## Controls
 
-Move with A/D or arrows, hold Space/W/up to jump or swim, hold F to attack, Shift to dodge, Q to switch heroes, E/Enter to interact, R for a special, and J for the journal. Phone buttons provide the same actions. Naga uses melee weapons available at that point in the story; Samanvitha fires ranged crystal pulses and jumps higher. Energy regenerates. Nandi assist unlocks after his trial; the Chakra unlocks after the Astral Citadel.
+Move with A/D or arrows, hold Space/W/up to jump or swim, hold F to attack, Shift to dodge, Q to switch heroes, E/Enter to interact, R for a special, and J for the journal. Phone buttons provide the same actions. Naga uses melee weapons available at that point in the story; Samanvitha fires ranged crystal pulses and jumps higher. Energy regenerates. Nandi assist unlocks after his trial; the Chakra ability requires physically collecting the forged Chakra.
 
 ## Missions and combat
 
@@ -24,9 +24,9 @@ This is a condensed adaptation, not a word-for-word reproduction of every manusc
 
 Naga's youthful facial likeness comes from the supplied photograph. Both heroes share the realistic expedition design style from the olive-jacket reference; Samanvitha now uses that reference's face and loose wavy hair as explicitly requested. Each hero has eight actual outfits: city, rain, field, camp, dive, stealth, winter, and ritual. Gameplay, title characters, portraits, and cutscenes use the same final artwork. Personal photographs and video are not distributed.
 
-Walking, jumping, landing, dodging, and combat use continuous articulated joint animation of the complete character textures. Arms and legs rotate independently, knees bend, and pose changes ease over time. Separate clipped limb textures avoid the stretchy artifacts of the earlier mesh prototype. The system uses Canvas 2D and does not require WebGL. Attack input can buffer into the next combo, jump input has forgiving timing, and completed tasks restore a health point and set a checkpoint.
+Walking uses eight complete, illustrated body frames per hero and outfit. Jumping, guarding, map reading, conversation, kneeling, sitting, and weapon attacks use intact poses. No hand, leg, face, or weapon is cut up and rotated separately. Each weapon strike uses a drawn grip. Attack input buffers into the next combo, jump input has forgiving timing, and completed tasks restore health. The partner follows the leader’s recorded route and jump arc. Falls and deaths return both heroes to the latest safe platform, preserving current task progress.
 
-Cutscene performances include holding the umbrella, reading a map, pointing, reaching, sitting around the fire, kneeling at repairs, swimming, bowing, protecting a partner, and walking or escaping together. Props attach to the animated hands. Ordinary enemies are human army scouts, heavy infantry, combat divers, and elite troops; named mythological guardians and bosses retain their story roles.
+Cutscene performances include holding the umbrella, reading a map, pointing, reaching, sitting around the fire, kneeling at repairs, swimming, bowing, protecting a partner, and walking or escaping together. Maps and melee weapons are drawn into their complete poses. Ordinary enemies are human army scouts, heavy infantry, combat divers, and elite troops; named mythological guardians and bosses retain their story roles.
 
 Twelve illustrated locations replace the repeated jungle backdrop: old-town temple street, flooded village, jungle crossing, riverside home, expedition camp, submerged sanctuary, mountain, serpent archive, guardian court, Cortex outpost, inner sanctum, and abyss. Chapters choose their setting and clothing together; weather and platform palettes follow the location. Cutscene staging leaves feet above the captions.
 
@@ -55,3 +55,9 @@ Serve this folder with python -m http.server 8000. No build step, backend, API k
 
 Validation checks combat damage, cooldowns, retaliation, dodge protection, shields, peace seals, puzzles, elemental seals, rebuilt bridges, oxygen, defense waves, all chapter objective locations, portrait containment, and phone layouts. Phone checks use browser emulation rather than physical hardware.
 
+
+## Clues and equipment
+
+Weapons are earned and collected with E; chapter entry does not grant them. Rambabu’s note and a crate pressure plate unlock the field staff. A far sea inscription unlocks the fragment cache; the archive pattern and six elemental seals release the Trishul. The sage’s verse and three offerings lead to Parshurama’s axe. The captive’s testimony identifies Asmodeus’s three crystal wards; breaking them and defeating him releases Demonbane. Vishwakarma’s plan, Demonbane, and ordered forge seals produce the Chakra. The journal records clues, requirements, collected weapons, and the equipped weapon. Earlier completed saves migrate their earned equipment.
+
+Additional tasks include holding a bridge winch, gathering wood before camp-defense waves, charging an archive lens with Samanvitha, breaking an outpost generator with Naga, and avoiding telegraphed rocks and flame vents. Elemental seals produce animated fire, water, wind, and earth effects after their actual activation. Dialogue waits for the player by default; optional Auto mode advances captions.
