@@ -116,7 +116,8 @@ document.querySelector('.hero-meta i').textContent='01 — '+CHAPTERS.length;
 function weaponName(){if(level<3||level===4||level===5||level===25)return 'Field staff';if(level===3)return 'Dive spear';return level===10||level===11||level>=16?'Parshu':'Trishul'}
 
 $('skipScene').onclick=()=>Cinematic.skip();
-function drawTitleCast(){const c=$('titleCast');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);for(const who of [1,0]){const im=ActorArt.heroes[who];if(!im.complete||!im.naturalWidth)continue;ctx.save();ctx.translate(who?390:190,560+Math.sin(time*1.7+who)*1.5);ctx.scale(who?-1:1,1);Rig.draw(ctx,{anim:{speed:0,air:0,phase:0},performance:'talk',performanceTime:time},who,420);ctx.restore()}}
+function drawTitleCast(){const c=$('titleCast');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);for(const who of [1,0]){const im=ActorArt.heroes[who];if(!im.complete||!im.naturalWidth)continue;ctx.save();ctx.translate(who?390:190,560+Math.sin(time*1.7+who)*1.5);ctx.scale(who?-1:1,1);Rig.drawOriginal(ctx,who,420);ctx.restore()}}
+
 
 
 
