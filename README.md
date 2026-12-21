@@ -22,7 +22,11 @@ This is a condensed adaptation, not a word-for-word reproduction of every manusc
 
 ## Realistic animation and portraits
 
-The protagonists use complete painted figures based on the supplied couple photograph and accepted sprite-sheet style. Head, neck, and body are drawn together; detached head overlays are not used in gameplay or cutscenes. Each hero has eight actual wardrobe variants: city, rain, field, camp, dive, stealth, winter, and ritual. Four full-body poses per outfit are blended for locomotion and action; these are stylized animation, not motion capture. Physical scale and foot baselines are normalized across outfits. Personal photographs and video are not distributed.
+Naga's youthful facial likeness comes from the supplied photograph. Both heroes share the realistic expedition design style from the olive-jacket reference; Samanvitha now uses that reference's face and loose wavy hair as explicitly requested. Each hero has eight actual outfits: city, rain, field, camp, dive, stealth, winter, and ritual. Gameplay, title characters, portraits, and cutscenes use the same final artwork. Personal photographs and video are not distributed.
+
+Walking, jumping, landing, dodging, and combat use continuous articulated joint animation of the complete character textures. Arms and legs rotate independently, knees bend, and pose changes ease over time. Separate clipped limb textures avoid the stretchy artifacts of the earlier mesh prototype. The system uses Canvas 2D and does not require WebGL. Attack input can buffer into the next combo, jump input has forgiving timing, and completed tasks restore a health point and set a checkpoint.
+
+Cutscene performances include holding the umbrella, reading a map, pointing, reaching, sitting around the fire, kneeling at repairs, swimming, bowing, protecting a partner, and walking or escaping together. Props attach to the animated hands. Ordinary enemies are human army scouts, heavy infantry, combat divers, and elite troops; named mythological guardians and bosses retain their story roles.
 
 Twelve illustrated locations replace the repeated jungle backdrop: old-town temple street, flooded village, jungle crossing, riverside home, expedition camp, submerged sanctuary, mountain, serpent archive, guardian court, Cortex outpost, inner sanctum, and abyss. Chapters choose their setting and clothing together; weather and platform palettes follow the location. Cutscene staging leaves feet above the captions.
 
@@ -38,6 +42,9 @@ Serve this folder with python -m http.server 8000. No build step, backend, API k
 - missions.js: objectives, combat, enemies, bosses, and abilities
 - actors.js: hero animation and equipment rendering
 - wardrobe.js: complete character poses and chapter outfits
+- rig.js / rig-parts.js: continuous joints, poses, and articulated texture rendering
+- acting.js: character performances and hand-attached props
+- army.js: human military enemy presentation
 - locations.js: chapter environments and weather
 - quest-flow.js: contextual objective props, repair visuals, and next-objective directions
 - combat.js: timed contacts, combos, knockback, and rewind

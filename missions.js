@@ -18,7 +18,7 @@ const Mission={
  if(e.type==='nandi'){e.hp=Math.max(25,e.hp);toast('Nandi is staggered. Activate a nearby seal with E.');return}
  if(e.hp<=0){e.dead=true;this.kills++;burst(e.x,e.y-70,e.boss?'#d1a5ff':'#a1e6d7',35);this.stamina=Math.min(100,this.stamina+18);if(e.boss){toast(e.type==='rama'?'The corruption breaks. Rama lowers his weapon.':'✧ '+this.config.bossName+' defeated');this.shake=.25}}
  this.hud()},
- interact(){if(!this.config)return false;const t=this.tasks.find(t=>!t.done&&Math.abs(player.x-t.x)<95&&Math.abs(player.y-t.y)<125);
+ interact(){if(!this.config)return false;const t=this.tasks.find(t=>!t.done&&Math.abs(player.x-t.x)<110&&Math.abs(player.y-t.y)<125);
  if(t){if(t.who!==undefined&&active!==t.who){toast('Switch to '+(t.who?'Samanvitha':'Naga')+' with Q to activate this seal.');return true}
  if(this.config.type==='runes'&&t.order!==this.sequence){toast(level===16?'Align creation, craft, then preservation.':'Read the inscription: water, moon, serpent.');return true}
  t.done=true;this.sequence++;this.stamina=Math.min(100,this.stamina+20);burst(t.x,t.y-50,'#9af5d5',24);tone(560,.35,.07);toast(this.config.action+' · '+t.label);
@@ -51,7 +51,7 @@ const Mission={
  },
  draw(){if(!this.config)return;for(const t of this.tasks){const x=t.x-cam;if(x< -100||x>W+100)continue;const color=t.done?'#9fd2ac':'#e8c689';glow(x,t.y-43,50,t.done?'#90d9b122':'#e8c68922');
  if(this.config.type==='rescue'){ellipse(x,t.y-53,7,8,'#ba9470');line([[x,t.y-43],[x,t.y-16]],'#bca782',12);line([[x-5,t.y-16],[x-9,t.y]],'#586b5a',6);line([[x+5,t.y-16],[x+9,t.y]],'#586b5a',6)}else{Quest.drawTask(t,x,color)}
- if(!t.done){label(x,t.y-68,t.label);if(Math.abs(player.x-t.x)<95&&Math.abs(player.y-t.y)<125)label(x,t.y-92,'E · '+(t.who!==undefined?(t.who?'SAMANVITHA':'NAGA'):this.config.action).toUpperCase())}}
+ if(!t.done){label(x,t.y-68,t.label);if(Math.abs(player.x-t.x)<110&&Math.abs(player.y-t.y)<125)label(x,t.y-92,'E · '+(t.who!==undefined?(t.who?'SAMANVITHA':'NAGA'):this.config.action).toUpperCase())}}
  if(this.config.type==='dive')for(const x of [400,1000,1950,2800])for(let i=0;i<7;i++)ellipse(x-cam+Math.sin(time+i)*8,GROUND-(time*70+i*28)%330,3,3,'#a2eaf688');
  if(this.config.type==='defense'&&this.wave>0&&(this.wave<3||this.enemies.some(e=>!e.dead)))for(const x of [995,1700]){glow(x-cam,420,90,'#ffb76b22');line([[x-cam,300],[x-cam,520]],'#f2b86c88',4)}
  for(const e of this.enemies){if(e.dead)continue;this.drawEnemy(e);if(e.boss&&!e.pacified){const width=Math.min(330,W*.48),x=(W-width)/2;rect(x,49,width,5,'#102329cc');rect(x,49,width*e.hp/e.max,5,e.phase==='windup'?'#efb572':'#c48f9e');label(W/2,38,this.config.bossName||e.type.toUpperCase())}}
@@ -73,7 +73,7 @@ const Mission={
 };
 const MISSION_CONFIG=[
  {type:'evidence',goal:'Inspect the three expedition records with E. F attacks; Shift dodges.',action:'Record recovered',nodes:[[500,520,'Last photograph'],[1495,350,'Six symbols'],[2415,350,'Blue-stone trace']],enemies:[['wisp',1200],['wisp',2200]]},
- {type:'rescue',goal:'Rescue three stranded villagers with E. Fight or dodge the storm spirits.',action:'Villager sheltered',nodes:[[500,520,'Lost child'],[1450,520,'Village elder'],[2380,520,'Lantern keeper']],enemies:[['wisp',1250],['wisp',2220],['wisp',2940]]},
+ {type:'rescue',goal:'Rescue three stranded villagers with E. Fight or dodge the Cortex scouts.',action:'Villager sheltered',nodes:[[500,520,'Lost child'],[1450,520,'Village elder'],[2380,520,'Lantern keeper']],enemies:[['wisp',1250],['wisp',2220],['wisp',2940]]},
  {type:'bridge',goal:'Repair three rope anchors with E to rebuild the crossing.',action:'Bridge repaired',nodes:[[500,520,'First anchor'],[1450,520,'River anchor'],[2400,520,'Far-bank anchor']],enemies:[['wisp',1250],['wisp',2200]]},
  {type:'dive',goal:'Swim with jump, refill air at bubbles, and retrieve three sunken relics with E.',action:'Relic recovered',nodes:[[735,355,'Trishul fragment'],[1495,350,'Serpent box'],[2415,350,'Sea inscription']],enemies:[['shark',1250],['shark',2200]]},
  {type:'defense',goal:'Defend the camp through three waves. F attacks; Q switches to ranged crystal pulses.',action:'Camp defended',nodes:[],enemies:[]},
@@ -81,8 +81,10 @@ const MISSION_CONFIG=[
  {type:'seals',goal:'Activate all six elemental seals. Each hero can read three of them; switch with Q.',action:'Seal restored',symbols:['△','≋','◇','〰','✧','♉'],nodes:[[500,520,'Fire',0],[1100,520,'Water',1],[1450,520,'Earth',1],[2050,520,'Air',0],[2400,520,'Sky',1],[2980,520,'Bull',0]],enemies:[['sentinel',1250],['sentinel',2200]]},
  {type:'conduits',goal:'Disable the three Cortex transmitters with E and defeat the outpost guards.',action:'Transmitter disabled',nodes:[[600,520,'Uplink A'],[1495,350,'Uplink B'],[2415,350,'Uplink C']],enemies:[['guard',1250],['guard',2200],['guard',2920]]},
  {type:'nandi',goal:'Dodge Nandi’s charge, stagger him with F, and activate the three peace seals with E.',action:'Peace seal lit',nodes:[[2820,520,'Patience'],[3020,520,'Humility'],[3250,520,'Compassion']],boss:'nandi',bossName:'NANDI · THE GUARDIAN'},
- {type:'wind',goal:'Recover the three mountain offerings while fighting sentinels and resisting the wind.',action:'Offering restored',nodes:[[735,355,'Courage'],[1495,350,'Wisdom'],[2415,350,'Compassion']],enemies:[['sentinel',1250],['sentinel',2200],['sentinel',2940]]},
+ {type:'wind',goal:'Recover the three mountain offerings while avoiding Cortex patrols and resisting the wind.',action:'Offering restored',nodes:[[735,355,'Courage'],[1495,350,'Wisdom'],[2415,350,'Compassion']],enemies:[['sentinel',1250],['sentinel',2200],['sentinel',2940]]},
  {type:'conduits',goal:'Disable all three shield conduits with E, then defeat Rishi with F.',action:'Shield conduit broken',nodes:[[2810,520,'Left conduit'],[3030,520,'Heart conduit'],[3280,520,'Right conduit']],enemies:[['guard',1250],['guard',2200]],boss:'rishi',bossName:'RISHI · CORTEX DIRECTOR'},
  {type:'moments',goal:'Meet your friends at the three riverside stops. Press E to share a moment.',action:'Memory shared',nodes:[[500,520,'A promise kept'],[1450,520,'A quiet afternoon'],[2400,520,'The next map']],moments:['No traps. No secret doors. Just a moment for us.','You remembered the ice cream. I am impressed.','There is another chapter waiting. We face it together.'],enemies:[]}
 ];
+
+
 

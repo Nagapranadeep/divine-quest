@@ -5,7 +5,7 @@ CHAPTERS[0].mid=[['Expedition record','Six researchers entered the chamber. The 
 CHAPTERS[1].mid=[['Samanvitha','We have reached the first villager. Others are still waiting near the flooded steps.'],['Naga','We shelter them together. Nobody gets left behind.']];
 CHAPTERS[1].choice=['Give the child our umbrella','Let Samanvitha lead the rescue'];CHAPTERS[1].reply=[['Naga','The child can keep the umbrella. We will guide the others through the rain.'],['Samanvitha','I will find the safest path. Keep those restless spirits away from the villagers.']];
 CHAPTERS[2].intro=[['Samanvitha','The bridge is broken, but the three old rope anchors can still hold.'],['Naga','You read the carvings. I will secure the ropes.'],['Samanvitha','One repaired span at a time. Then we cross together.']];
-CHAPTERS[4].intro.push(['Samanvitha','Wait. Those lights beyond the fire are moving. The sentinels have followed us.']);CHAPTERS[4].note='The team defends its camp through three waves before Samanvitha reveals that Cortex funded her work.';
+CHAPTERS[4].intro.push(['Samanvitha','Wait. Those lights beyond the fire are moving. A Cortex patrol has followed us.']);CHAPTERS[4].note='The team defends its camp through three patrol waves before Samanvitha reveals that Cortex funded her work.';
 CHAPTERS[5].mid=[['Samanvitha','Water, then moon, then serpent. The order is carved above the archive.'],['Naga','The knowledge is meant to be shared. Let us open it without damaging a thing.']];
 CHAPTERS[6].note='Six elemental seals respond to the two explorers. Naga restores fire, air, and bull; Samanvitha restores water, earth, and sky.';
 CHAPTERS[8].intro=[['Naga','Nandi is protecting a promise. Fighting him will not earn our passage.'],['Samanvitha','Keep your weapons lowered. Dodge his charge, then light the three peace seals.']];MISSION_CONFIG[8].goal='Keep weapons lowered. Dodge Nandi and activate the three peace seals with E.';
@@ -15,3 +15,4 @@ MISSION_CONFIG[18].type='rebuild';MISSION_CONFIG[18].goal='Restore the family ho
 MISSION_CONFIG[20].clearEnemies=true;
 CHAPTERS[8].reply=[['Nandi','Your purpose is clear. Let the three peace seals prove your patience.'],['Samanvitha','We came to understand this place, not own it. Keep our weapons lowered and light the seals.']];
 CHAPTERS[24].mid=[['Rama','The corruption is bound to the three seals. Break them before you face Rishi.'],['Samanvitha','And if he turns back time, we keep what we learned. The rift cannot sustain it twice.']];
+
