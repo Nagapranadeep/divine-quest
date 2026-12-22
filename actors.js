@@ -1,6 +1,6 @@
 'use strict';
 const actorImage=name=>{const im=new Image();im.src='assets/'+name+'.webp';return im};
-const ActorArt={heroes:['naga-motion','samanvitha-motion'].map(actorImage),enemies:actorImage('enemies-motion'),bosses:actorImage('bosses-cutout')};
+const ActorArt={heroes:['naga-motion','samanvitha-motion'].map(actorImage),enemies:actorImage('enemies-cutout'),bosses:actorImage('bosses-cutout')};
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function animateActor(a,dt){a.anim??={speed:0,air:0,land:0,grounded:true,phase:0,runHold:0};const m=a.anim;m.speed=lerp(m.speed,clamp(Math.abs(a.vx||0)/245,0,1),1-Math.exp(-dt*13));m.air=lerp(m.air,a.grounded?0:1,1-Math.exp(-dt*18));if(a.grounded&&!m.grounded)m.land=.18;m.land=Math.max(0,m.land-dt);m.grounded=a.grounded;if(Math.abs(a.vx||0)>25)m.runHold=.08;else m.runHold=Math.max(0,(m.runHold||0)-dt);if(m.speed>.02)m.phase+=Math.abs(a.vx||0)/170*dt*Math.PI*2;a.hurtT=Math.max(0,(a.hurtT||0)-dt)}
 function drawActorFrame(image,index,alpha,height=166){const who=ActorArt.heroes.indexOf(image);if(who<0)return;g.save();g.globalAlpha*=alpha;SpriteMotion.draw(g,{grounded:true,performance:index===9?'protect':'',anim:{speed:index<8?1:0,phase:index/8*Math.PI*2,air:0}},who,height);g.restore()}
