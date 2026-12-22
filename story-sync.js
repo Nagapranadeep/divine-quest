@@ -30,3 +30,5 @@ CHAPTERS[16].mid=[['Samanvitha','Creation, craft, preservation: the mechanisms a
 CHAPTERS[17].intro.push(['Samanvitha','Break the three dark seals around Rama before fighting him. They power his shield.']);CHAPTERS[17].mid=[['Rama','The dark seals have broken. I can hear you through the corruption.'],['Samanvitha','His shield is down. We can break the hold on him now.']];
 CHAPTERS[20].intro.push(['Samanvitha','Unlock all three cells with E and defeat the guards. Nobody leaves until every prisoner is free.']);CHAPTERS[20].mid=[['Samanvitha','The cells are open, the prisoners are free, and the guards are defeated. We can leave together.']];
 CHAPTERS[24].intro.push(['Rama','Break all three seals before facing Rishi. They power his shield.']);CHAPTERS[24].mid=[['Rama','All three seals are broken. Rishi’s shield is gone.'],['Samanvitha','If he turns back time, we keep what we learned. The rift cannot sustain it twice.']];
+
+CHAPTERS[9].intro.push(['The sage','Light the Courage brazier on the first upper ledge, read the Wisdom scroll on the middle terrace, and offer the Compassion lotus on the far terrace. Press E at each.']);

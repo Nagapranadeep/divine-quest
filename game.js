@@ -8,7 +8,7 @@ const images={};for(const name of ['temple','couple','cast','environment']){imag
 let save={chapter:0,unlocked:0,trust:0,notes:[],completed:false,choices:{}};
 try{const v=JSON.parse(localStorage.getItem('divine-quest-v1'));if(v&&Number.isInteger(v.chapter)){save={...save,...v};save.chapter=clamp(save.chapter,0,CHAPTERS.length-1);save.unlocked=clamp(save.unlocked,0,CHAPTERS.length-1);if(!Array.isArray(save.notes))save.notes=[];save.choices=save.choices||{}}}catch{}
 function persist(){try{localStorage.setItem('divine-quest-v1',JSON.stringify(save))}catch{}}
-let state='title',paused=false,level=0,time=0,cam=0,active=0,health=5,shards=[],platforms=[],hazards=[],checkpoint=120,midSeen=false,ending=false,invuln=0,particles=[],dialogueQueue=[],dialogueDone=null,choicePending=false,keys={},jumpBuffer=0,coyote=0,flash=0,toastTimer;
+let state='title',paused=false,level=0,time=0,cam=0,active=0,health=5,platforms=[],hazards=[],checkpoint=120,midSeen=false,ending=false,invuln=0,particles=[],dialogueQueue=[],dialogueDone=null,choicePending=false,keys={},jumpBuffer=0,coyote=0,flash=0,toastTimer;
 let player={x:120,y:GROUND,vx:0,vy:0,grounded:true,face:1,walk:0},companion={x:62,y:GROUND,walk:0};
 const themes={dawn:['#688d8c','#d9b888','#536f64','#233f37'],rain:['#122c3b','#567475','#2d5050','#142f30'],jungle:['#103c3c','#7b9e78','#30604a','#173c2d'],ocean:['#062a46','#137384','#125669','#073d52'],camp:['#0b192e','#263955','#1c3941','#0d282b'],cave:['#101c2b','#2b3e4b','#263b3c','#14292c'],temple:['#122b30','#4d7065','#3a5148','#20392f'],ruins:['#191e32','#45435a','#3b3e4c','#222938'],mountain:['#4e677e','#bbc4c4','#7f939c','#536b74'],sanctum:['#091c32','#1c5965','#24474d','#12353e']};
 let audio,master,sound=false,drone;
@@ -21,7 +21,6 @@ function askChoice(){Cinematic.finish();const c=CHAPTERS[level];choicePending=tr
 function loadLevel(index){clearTimeout(toastTimer);document.getElementById('toast').classList.remove('visible');level=index;save.chapter=level;persist();health=5;checkpoint=120;midSeen=false;ending=false;invuln=0;active=0;cam=0;particles=[];flash=1;player={x:120,y:GROUND,vx:0,vy:0,grounded:true,face:1,walk:0};companion={x:65,y:GROUND,walk:0};
  platforms=[{x:0,y:GROUND,w:820,h:130},{x:965,y:GROUND,w:765,h:130},{x:1880,y:GROUND,w:740,h:130},{x:2780,y:GROUND,w:820,h:130},{x:390,y:432,w:170,h:23},{x:650,y:355,w:180,h:23},{x:1120,y:430,w:180,h:23},{x:1400,y:350,w:190,h:23},{x:2050,y:430,w:185,h:23},{x:2330,y:350,w:185,h:23},{x:2960,y:430,w:180,h:23}];
  if(level%3===1){platforms[4].y=420;platforms[5].y=340;platforms[7].y=360}
- shards=[{x:735,y:platforms[5].y-35,got:false},{x:1495,y:platforms[7].y-35,got:false},{x:2415,y:platforms[9].y-35,got:false}];
  hazards=level===0||level===11?[]:[{x:1240,y:GROUND-13,r:19,base:1240},{x:2170,y:GROUND-13,r:19,base:2170},{x:2920,y:GROUND-13,r:19,base:2920}];
  $('chapterNum').textContent='CHAPTER '+String(level+1).padStart(2,'0')+' / '+CHAPTERS.length;$('chapterTitle').textContent=CHAPTERS[level].title;$('sceneLabel').textContent=CHAPTERS[level].place;Mission.reset(level);Checkpoints.reset();updateHUD();state='play';paused=false;$('pauseOverlay').hidden=true;$('landing').hidden=true;$('play').hidden=false;$('continueBtn').hidden=false;canvas.focus({preventScroll:true});showDialogue(CHAPTERS[level].intro,null,{phase:'intro'});window.scrollTo({top:0,behavior:'smooth'})}
 function updateHUD(){$('health').textContent='♥ '.repeat(Math.max(0,health))+'♡ '.repeat(Math.max(0,5-health));Mission.hud()}
@@ -46,7 +45,6 @@ function update(dt){if(state!=='play'||paused||Cinematic.running||$('modal').ope
  if(player.y>H+130){Checkpoints.fall();return}
  player.walk+=Math.abs(player.vx)*dt*.035;
  Follower.update(dt);Checkpoints.update(dt);animateActor(player,dt);animateActor(companion,dt);Mission.update(dt);cam=lerp(cam,clamp(player.x-W*.36,0,WORLD-W),1-Math.exp(-dt*5));
- for(const s of shards)if(!s.got&&Math.hypot(player.x-s.x,player.y-48-s.y)<55){s.got=true;burst(s.x,s.y,'#9cf4eb',30);tone(523,.4,.08);setTimeout(()=>tone(784,.4,.07),90);updateHUD();toast('✧ Memory shard '+shards.filter(v=>v.got).length+' / 3');if(shards.every(v=>v.got))$('objective').textContent='All memories recovered. Reach the shrine and press E.'}
  for(const h of hazards){h.x=h.base+Math.sin(time*1.6+h.base)*55;if(Math.abs(player.x-h.x)<h.r+14&&Math.abs(player.y-17-h.y)<27)damage()}
  if(player.x>1950&&checkpoint<1900){Checkpoints.set();toast('✧ Lantern checkpoint reached')}
  if(!midSeen&&!Cinematic.running&&StoryRules.shouldMid()){midSeen=true;showDialogue(CHAPTERS[level].mid,CHAPTERS[level].choice?askChoice:undefined,{phase:'mid'})}
@@ -78,7 +76,6 @@ function drawWorld(){g.save();if(Mission.shake>0)g.translate(Math.sin(time*90)*M
  // Rope lines make the gaps legible and hint at the jump path.
  for(const x of [820,1730,2620]){line([[x-cam,510],[x+70-cam,545],[x+150-cam,510]],'#b7a47666',2);for(const a of [x-5,x+155])rect(a-cam,478,5,46,'#827859')}
  for(let i=0;i<9;i++){const x=i*420+160-cam;if(x< -80||x>W+80)continue;rect(x,480,6,40,'#6d6350');glow(x+3,473,45,'#ffc66a30');ellipse(x+3,472,5,8+Math.sin(time*6+i)*2,'#eac480')}
- for(const s of shards)drawRelic(s);
  for(const h of hazards){const x=h.x-cam;glow(x,h.y,34,'#ee70502b');if(level===5){line([[x-19,h.y+3],[x-8,h.y-6],[x+3,h.y+4],[x+15,h.y-6]],'#b19066',7);ellipse(x+18,h.y-6,7,5,'#bba174')}else{g.save();g.translate(x,h.y);g.rotate(time*2);g.strokeStyle='#e1a07b';g.lineWidth=3;g.strokeRect(-11,-11,22,22);g.restore();ellipse(x,h.y,6,6,'#df7a60')}}
  const cx=1960-cam;glow(cx,465,75,'#e2bd6835');rect(cx-12,454,24,25,'#8c7144');rect(cx-8,459,16,15,'#f1d58c');line([[cx-12,454],[cx,445],[cx+12,454]],'#d1b580',2);if(Math.abs(player.x-1960)<100)label(cx,430,'E · REST');
  if(level===4){const x=1810-cam;for(let i=0;i<5;i++)line([[x-25,516-i],[x+25,499+i]],'#564333',5);for(let i=0;i<8;i++)ellipse(x+(hash(i)-.5)*28,490-Math.sin(time*5+i)*10,6,19,'#ecb96999');glow(x,480,100,'#f6b75a33')}
@@ -104,7 +101,7 @@ $('screenBtn').onclick=async()=>{const p=$('play');try{if(document.fullscreenEle
 const originalLoadLevel=loadLevel;loadLevel=function(i){document.body.classList.add('playing');originalLoadLevel(i)};
 const originalTitle=title;title=function(){document.body.classList.remove('playing');$('play').classList.remove('fullscreen');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});originalTitle()};
 $('home').onclick=e=>{e.preventDefault();title()};$('menuBtn').onclick=title;
-$('modal').addEventListener('close',()=>{if(ending&&$('dialogue').hidden){if(level<CHAPTERS.length-1)loadLevel(level+1);else title()}});
+$('modal').addEventListener('close',()=>{if(ending&&!$('modal').open&&$('dialogue').hidden){if(level<CHAPTERS.length-1)loadLevel(level+1);else title()}});
 
 document.querySelector('.hero-meta i').textContent='01 — '+CHAPTERS.length;
 
@@ -112,6 +109,7 @@ function weaponName(){return Inventory.name()}
 
 $('skipScene').onclick=()=>Cinematic.skip();$('autoScene').onclick=()=>{Cinematic.autoPlay=!Cinematic.autoPlay;$('autoScene').textContent=Cinematic.autoPlay?'Auto: on':'Auto: off'};
 function drawTitleCast(){const c=$('titleCast');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);for(const who of [1,0]){const im=ActorArt.heroes[who];if(!im.complete||!im.naturalWidth)continue;ctx.save();ctx.translate(who?390:190,560+Math.sin(time*1.7+who)*1.5);ctx.scale(who?-1:1,1);SpriteMotion.drawOriginal(ctx,who,420);ctx.restore()}}
+
 
 
 

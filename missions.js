@@ -1,7 +1,7 @@
 'use strict';
 const Mission={
  enemies:[],shots:[],tasks:[],effects:[],cooldown:0,dodgeCooldown:0,specialCooldown:0,stamina:100,oxygen:60,wave:0,waveWait:0,shake:0,kills:0,sequence:0,finished:false,hitStop:0,
- reset(i){this.enemies=[];this.shots=[];this.tasks=[];this.effects=[];this.cooldown=0;this.dodgeCooldown=0;this.stamina=100;this.oxygen=60;this.wave=0;this.waveWait=0;this.kills=0;this.sequence=0;this.finished=false;this.shake=0;this.hitStop=0;shards=[];hazards=[];player.attackT=0;player.dodgeT=0;
+ reset(i){this.enemies=[];this.shots=[];this.tasks=[];this.effects=[];this.cooldown=0;this.dodgeCooldown=0;this.stamina=100;this.oxygen=60;this.wave=0;this.waveWait=0;this.kills=0;this.sequence=0;this.finished=false;this.shake=0;this.hitStop=0;hazards=[];player.attackT=0;player.dodgeT=0;
  const c=MISSION_CONFIG[i];this.config=c;this.specialCooldown=0;this.boss=null;this.tasks=c.nodes.map((n,j)=>({x:n[0],y:n[1]||GROUND,label:n[2],done:false,order:j,who:n[3]}));
  for(const spawn of c.enemies||[])this.spawn(spawn[0],spawn[1],spawn[2]);
  if(c.boss)this.boss=this.spawn(c.boss,3100,GROUND,true);if(c.type==='illusion'){this.spawn('illusion',2920);this.spawn('illusion',3260)}

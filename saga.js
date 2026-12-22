@@ -2,7 +2,7 @@
 // All named figures in the supplied three-part manuscript have an encounter below.
 const CAST=[
  ['Naga','Journalist and playable guardian. Renamed from Raghava.','naga-portrait',0],['Samanvitha','Archaeologist and playable crystal wielder. Renamed from Hansika. This adaptation keeps her alive.','samanvitha-portrait',0],['Rambabu','Cameraman who preserves the expedition’s evidence.','rambabu-portrait',0],['Rishi','Cortex director, betrayer, and final antagonist.','rishi-portrait',7],['Nandi','Also spelled Nandhi in the manuscript. Temple guardian, ally, and rescuer.','nandi',8],
- ['Shiva','Reveals the danger of the stolen artifacts.','shiva',12],['Vishnu','Explains the Chakra’s role as a protector.','vishnu',16],['Brahma','Appears in the account of the Chakra’s origin.','brahma',16],['Parshurama','Warrior sage whose axe carries a responsibility.','parshurama',9],['Agni','Guides the trial of fire.','agni',13],['Varuna','Guides the trial of water.','varuna',13],['Yama','Offers an alliance in the Underworld.','yama',14],['Vishwakarma','Divine architect of the celestial weapon.','vishwakarma',16],['Shakti','The returning source of divine energy in the epilogue.','shakti',25],['Rama','Naga’s double, ally, corrupted opponent, and redeemed companion.','rama',17],['Ravana','Demon king who challenges the heroes and returns for the Dark Realm battle.','ravana',14],['Andhaka','Demon defeated through the alliance with Rama.','andhaka',19],['Akshay','Ravana’s son and the charging prince of the Dark Realm.','akshay',21],['Indrajit','Ravana’s son, master of illusion.','indrajit',22],['Lilith','Demoness who offers a tempting shortcut through the Abyss.','lilith',15],['Asmodeus','Demon lord guarding Demonbane.','asmodeus',15],
+ ['Shiva','Warns the heroes that Rishi is hunting Demonbane.','shiva',12],['Vishnu','Explains the Chakra’s role as a protector.','vishnu',16],['Brahma','Appears in the account of the Chakra’s origin.','brahma',16],['Parshurama','Warrior sage whose axe carries a responsibility.','parshurama',9],['Agni','Guides the trial of fire.','agni',13],['Varuna','Guides the trial of water.','varuna',13],['Yama','Offers an alliance in the Underworld.','yama',14],['Vishwakarma','Divine architect of the celestial weapon.','vishwakarma',16],['Shakti','The returning source of divine energy in the epilogue.','shakti',25],['Rama','Naga’s double, ally, corrupted opponent, and redeemed companion.','rama',17],['Ravana','Demon king who challenges the heroes and returns for the Dark Realm battle.','ravana',14],['Andhaka','Demon defeated through the alliance with Rama.','andhaka',19],['Akshay','Ravana’s son and the charging prince of the Dark Realm.','akshay',21],['Indrajit','Ravana’s son, master of illusion.','indrajit',22],['Lilith','Demoness who offers a tempting shortcut through the Abyss.','lilith',15],['Asmodeus','Demon lord guarding Demonbane.','asmodeus',15],
  ['Naga’s mother','Sends Naga to the temple; her memory shapes his vow.','',0],['The editor','Gives Naga his crime-journalism assignment.','',0],['The stranger','Warns Naga that the temple has a purpose for him.','',0],['Village chief','Shelters the expedition and shares the first clue.','',1],['The sage','Teaches the responsibility carried by divine weapons.','',9],['Protective serpent','The golden Naga guardian becomes a guide and companion.','',5]
 ];
 const MYTH_PORTRAITS={Shiva:0,Vishnu:1,Brahma:2,Parshurama:3,Agni:4,Varuna:5,Yama:6,Vishwakarma:7,Shakti:8,Rama:9,Ravana:10,Andhaka:11,Akshay:12,Indrajit:13,Lilith:14,Asmodeus:15};
@@ -15,7 +15,7 @@ CHAPTERS[11].end=[['Rambabu','The documentary is finished. But Cortex has moved 
 CHAPTERS.push(
  chapter('The vow beneath Kailash','MOUNT KAILASH · THE SANCTUARY','mountain','winter','A vow beyond vengeance',
  [['Naga','Rishi reached my mother before we could warn her. I keep hearing the last thing she said.'],['Samanvitha','You do not have to carry that grief alone. I am staying.'],['Nandi','Come. Shiva’s sanctuary will shelter you from Rishi’s pursuit.']],
- [['Shiva','Rishi has stolen the axe and seeks Demonbane. His army must not cross into the mortal realm.'],['Naga','Then I will reclaim them. For protection, not revenge.']],
+ [['Shiva','Rishi is hunting Demonbane. Keep Parshurama’s axe safe. His army must not cross into the mortal realm.'],['Naga','Then we reach Demonbane first. We will protect the people he threatens.']],
  [['Naga’s mother','Remember who you are when anger tells you to become someone else.'],['Samanvitha','We will make that promise mean something.']],
  'Nandi brings the grieving heroes to Shiva. Naga’s mother appears as a memory, and the quest becomes a vow to protect others.'),
  chapter('The trials of fire and water','THE ELEMENTAL GATES · DAWN','sanctum','ritual','Two elements in balance',
@@ -52,12 +52,12 @@ CHAPTERS.push(
  [['Andhaka','Two chosen warriors, and an archaeologist. How thoughtful of fate to gather my enemies.'],['Rama','We have faced darker doors than yours.'],['Samanvitha','And your shield has very readable inscriptions.']],
  [['Naga','His dark fire reaches in three directions. Dodge the volley, then strike while he recovers.'],['Rama','I will hold the gate. Finish this!']],
  [['Naga','Shiva’s old triumph over Andhaka was never a story about cruelty. It was about ending it.'],['Samanvitha','Then we leave this realm free.']],
- 'Rama fights beside the heroes as Andhaka’s spell volleys and recovery windows create a distinct boss encounter.'),
+ 'Rama holds the gate while Naga and Samanvitha dodge Andhaka’s volleys and defeat him.'),
  chapter('Nandi’s rescue','RISHI’S PRISON · THE NIGHT WATCH','temple','stealth','The loyal guardian',
  [['Rishi','Rama trusted me. He will do so again, once the corruption takes hold.'],['Naga','Leave him out of this.'],['Nandi','The fortress was built to hold mortals. Its builders forgot who follows you.']],
  [['Samanvitha','Nandi broke the outer wall. I can unlock these three cells. Keep the guards away from the prisoners.']],
  [['Nandi','Loyalty does not leave a friend behind a locked door.'],['Naga','Then we return the favor for Rama.']],
- 'Nandi’s prison rescue becomes an escort objective: free the captives while fighting Cortex guards and preparing to redeem Rama.'),
+ 'Nandi opens the way into the prison. The heroes free the captives and clear the guards before returning for Rama.'),
  chapter('Akshay’s dark reign','THE DARK REALM · THE ASHEN FIELD','ruins','ritual','The charging prince falls',
  [['Akshay','My father’s name is only the beginning of the fear I will leave behind.'],['Samanvitha','He announces every charge. Watch the ground, Naga.'],['Nandi','Let him spend his strength against empty air.']],
  [['Naga','Dodge the charge, turn, and counter. We do not need to match his strength.']],
@@ -99,11 +99,11 @@ MISSION_CONFIG.push(
  {type:'illusion',goal:'Ignore Indrajit’s fading doubles. Attack the real caster between volleys.',action:'Veil broken',nodes:[],enemies:[['demon',1250]],boss:'indrajit',bossName:'INDRAJIT · MASTER OF ILLUSIONS'},
  {type:'boss',goal:'Defeat Ravana. Dodge the long charge and counter while he recovers.',action:'Realm freed',nodes:[],enemies:[['demon',1250],['demon',2200]],boss:'ravana',bossName:'RAVANA · KING OF THE DARK REALM'},
  {type:'conduits',goal:'Break Rishi’s three corruption seals, then defeat him to save Rama.',action:'Corruption seal broken',nodes:[[2800,520,'Past'],[3020,520,'Present'],[3250,520,'Future']],enemies:[['guard',1250],['guard',2200]],boss:'rishi',bossName:'RISHI · THE LAST RIFT'},
- {type:'moments',goal:'Return the three divine weapons to their sanctuaries with E.',action:'Sanctuary sealed',nodes:nodes(['Trishul sanctuary','Parshu sanctuary','Chakra sanctuary']),moments:['The Trishul returns to Shiva’s sanctuary.','Parshurama’s axe is concealed with Demonbane.','Vishnu’s Chakra sleeps. The promise remains.'],enemies:[]}
+ {type:'moments',goal:'Secure the recovered relics at the three sanctuaries with E.',action:'Sanctuary sealed',nodes:nodes(['Trishul sanctuary','Parshu sanctuary','Chakra sanctuary']),moments:['The Trishul returns to Shiva’s sanctuary.','Parshurama’s axe is concealed with Demonbane.','Vishnu’s Chakra sleeps. The promise remains.'],enemies:[]}
 );
 
 CHAPTERS[0].intro.push(['The stranger','Take this field staff. A press badge alone will not stop the temple’s restless sentinels.']);
-CHAPTERS[15].end.push(['Naga','Rishi’s stolen axe was hidden with Demonbane. We have reclaimed both.']);
+CHAPTERS[15].end.push(['Naga','Demonbane is safe with us now. Rishi cannot use it to widen the breach.']);
 CHAPTERS[0].mid.unshift(['Expedition record','Six researchers entered the chamber. The guardian woke when we tried to remove the Linga. Tell the next expedition: preserve it where it belongs.']);
 MISSION_CONFIG[5].enemies.push(['spider',1450]);
 MISSION_CONFIG[12].enemies.push(['wolf',1450]);
