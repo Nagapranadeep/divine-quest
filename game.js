@@ -123,3 +123,10 @@ function drawTitleCast(){const c=$('titleCast');if(!c)return;const ctx=c.getCont
 
 
 
+$('modal').addEventListener('click', event=>{
+ const button=event.target.closest('[data-equip]');
+ if(!button||!Inventory.equip(button.dataset.equip))return;
+ const scroll=$('modal').scrollTop;
+ if($('modalBody').querySelector('#entries'))showJournal();else Inventory.open();
+ $('modal').scrollTop=scroll;
+});
