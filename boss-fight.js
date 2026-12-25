@@ -38,7 +38,9 @@ const BossFight={
     }
     if(boss.phase!=='attack')return;
     fight.elapsed+=dt;
-    if(fight.move==='charge'){
+    if(fight.move==='signature'){
+      BossSignatures.tick(boss,profile);
+    }else if(fight.move==='charge'){
       boss.x=clamp(boss.x+fight.dir*dt*(fight.phaseTwo?550:440),this.left+28,this.right-28);
       if(Math.abs(player.x-boss.x)<63&&player.y>GROUND-87)damage(true);
       if(Math.floor(fight.elapsed*15)!==Math.floor((fight.elapsed-dt)*15)){
@@ -82,13 +84,18 @@ const BossFight={
     ArenaMotion.start('rewind',1.05,tracks,finish);
   },
   prepare(boss,profile){
-    const fight=boss.encounter,late=boss.hp<=boss.max*.5;
-    if(late&&!fight.phaseTwo){
-      toast('Phase two · watch for faster attacks');
+    const fight=boss.encounter;
+    const late=fight.phaseTwo||(boss.type==='nandi'
+      ?Mission.tasks.filter(t=>t.done).length>=2
+      :boss.hp<=boss.max*.5);
+    const entered=late&&!fight.phaseTwo;
+    if(entered){
+      toast('Phase two · '+BossSignatures[boss.type].name);
       burst(boss.x,boss.y-90,profile.color,26);
     }
     fight.phaseTwo=late;
     const i=fight.round++%profile.moves.length;
+    fight.signature=null;
     fight.move=profile.moves[i];fight.name=profile.names[i];
     fight.dir=player.x<boss.x?-1:1;boss.dir=fight.dir;
     fight.aim=Math.atan2(player.y-65-(boss.y-87),player.x-boss.x);
@@ -97,6 +104,12 @@ const BossFight={
     fight.targets=(boss.type==='asmodeus'&&late?[2880,3100,3340]:late?[marked-106,marked,marked+106]:[marked]).filter(x=>x>=this.left&&x<=this.right);
     fight.elapsed=0;
     boss.phase='windup';boss.timer=late?.77:1.05;fight.tellDuration=boss.timer;
+    if(late&&(entered||fight.round%2===0)){
+      fight.move='signature';
+      BossSignatures.prepare(boss);
+      boss.timer=1.10;
+      fight.tellDuration=boss.timer;
+    }
     if(fight.move==='mirror')fight.reflection=clamp(2*player.x-boss.x,this.left+40,this.right-40);
     tone(150,.1,.045);
   },
@@ -107,8 +120,8 @@ const BossFight={
   release(boss,profile){
     const fight=boss.encounter;
     fight.releaseFrom=FightMotion.bossPose(boss);
-    boss.phase='attack';boss.timer=fight.move==='charge'?1.22:boss.type==='asmodeus'&&fight.move==='rift'?.8:.46;fight.elapsed=0;fight.attackDuration=boss.timer;fight.landed=false;if(fight.move==='charge')FightMotion.impact(boss);
-    if(fight.move==='charge')return;
+    boss.phase='attack';boss.timer=fight.signature?fight.signature.duration:fight.move==='charge'?1.22:boss.type==='asmodeus'&&fight.move==='rift'?.8:.46;fight.elapsed=0;fight.attackDuration=boss.timer;fight.landed=false;if(fight.move==='charge')FightMotion.impact(boss);
+    if(fight.move==='charge'||fight.move==='signature')return;
     if(fight.move==='rift'){
       for(const x of fight.targets)burst(x,GROUND-22,profile.color,18);
       return;
@@ -140,6 +153,10 @@ const BossFight={
     if(Mission.rewindPreview>0){for(const p of platforms)if(p.rewindX!==undefined){rect(p.rewindX-cam,p.rewindY,p.w,p.h,'#8ed3f078');line([[p.rewindX-cam,p.rewindY],[p.rewindX-cam+p.w,p.rewindY]],'#d0f4fd',3)}}
     const profile=this.profiles[boss.type], x=boss.x-cam;
     const color=profile.color;
+    if(f.signature&&(boss.phase==='windup'||boss.phase==='attack')){
+      BossSignatures.draw(boss,profile);
+      return;
+    }
     if(boss.phase==='windup'){
       if(f.move==='charge'){
         const end=(f.dir<0?this.left:this.right)-cam;

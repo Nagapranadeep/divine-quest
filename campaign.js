@@ -44,7 +44,7 @@ Mission.update=function(dt){campaignUpdate(dt);Campaign.update(dt)};
 Mission.interact=function(){if(Campaign.interact())return true;const t=this.tasks.find(t=>!t.done&&Math.abs(player.x-t.x)<110&&Math.abs(player.y-t.y)<125);if(level===3&&t?.order===0&&!save.clues.sea_inscription){toast('Read the sea inscription at the far pillars before opening this cache.');return true}if(level===16&&t&&!save.clues.forge_plan){toast('Read Vishwakarma’s forge plan near the entrance first.');return true}return campaignInteract()};
 Mission.ready=function(){return campaignReady()&&Campaign.ready()};
 Mission.draw=function(){campaignDraw();Campaign.draw()};
-Mission.hit=function(e,power){if(level===15&&e.boss&&!Campaign.state.targets.every(n=>n>=3)){toast('Demonbane’s three ward crystals still protect Asmodeus.');return}campaignHit(e,power)};
+Mission.hit=function(e,power,direction){if(level===15&&e.boss&&!Campaign.state.targets.every(n=>n>=3)){toast('Demonbane’s three ward crystals still protect Asmodeus.');return}campaignHit(e,power,direction)};
 Quest.next=function(){return Campaign.next()||campaignNext()};
 CHAPTERS[0].intro.push(['Rambabu','My field-kit note is by the first street lamp. Read it before looking for the staff.']);
 CHAPTERS[2].intro.push(['Rambabu','Secure the first anchor, then hold the winch until the first span locks. I will keep the rope steady.']);

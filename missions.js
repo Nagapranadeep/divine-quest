@@ -35,7 +35,7 @@ const Mission={
  if(this.config.type==='wind')player.x=clamp(player.x+Math.sin(time*.8)*dt*35,24,WORLD-35);
  if(this.config.type==='defense'&&Campaign.campLit()&&player.x>1030&&this.wave<3&&!this.enemies.some(e=>!e.dead)){this.waveWait+=dt;if(this.waveWait>1){this.wave++;this.waveWait=0;for(const lantern of Fieldcraft.lamps)this.spawn('sentinel',lantern.x);if(this.wave===3)this.spawn('sentinel',1430);toast('Camp defense · wave '+this.wave+' of 3')}}
  if(this.config.type==='defense'&&this.wave>0&&(this.wave<3||this.enemies.some(e=>!e.dead)))player.x=clamp(player.x,1000,1690);
- for(const e of this.enemies){if(e.dead||e.pacified)continue;if(e.boss){BossFight.step(e,dt);continue}e.hurt=Math.max(0,e.hurt-dt);e.stun=Math.max(0,e.stun-dt);if(e.stun>0)continue;const dx=player.x-e.x,dy=player.y-e.y;e.dir=dx<0?-1:1;e.timer-=dt;
+ for(const e of this.enemies){if(e.dead||e.pacified)continue;if(e.boss){BossFight.step(e,dt);continue}e.hurt=Math.max(0,e.hurt-dt);e.stun=Math.max(0,e.stun-dt);if(e.stun>0)continue;if(e.phase==='hurt')e.phase='recover';const dx=player.x-e.x,dy=player.y-e.y;e.dir=dx<0?-1:1;e.timer-=dt;
  if(e.phase==='windup'){if(e.timer<=0){e.phase='attack';e.timer=.28;e.attacked=false;e.chargeDir=e.dir}}
  else if(e.phase==='attack'){
  if(Math.abs(dx)<110&&Math.abs(dy)<95&&!e.attacked){damage();e.attacked=true}
@@ -44,7 +44,7 @@ const Mission={
  else{const range=100;if(Math.abs(dx)<range&&Math.abs(dy)<140&&e.timer<=0){e.phase='windup';e.timer=.55;tone(150,.07,.025)}else if(Math.abs(dx)<650){e.vx=e.dir*105;e.x+=e.vx*dt;e.walk+=Math.abs(e.vx)*dt/27;const support=platforms.find(p=>e.x>p.x+18&&e.x<p.x+p.w-18&&Math.abs(e.y-p.y)<8);if(!support)e.x-=e.vx*dt}else e.vx=0}
  e.x=clamp(e.x,Math.max(35,e.origin-340),Math.min(3270,e.origin+340));
  }
- for(const s of this.shots){s.x+=s.vx*dt;s.y+=(s.vy||0)*dt;s.life-=dt;if(s.friendly){for(const e of this.enemies)if(!e.dead&&!e.pacified&&Math.abs(s.x-e.x)<42&&Math.abs(s.y-(e.y-70))<70){this.hit(e,s.damage||30);s.life=0;break}}else if(Math.hypot(s.x-player.x,s.y-(player.y-65))<(s.kind==='boss-wave'?37:34)){damage(s.kind==='boss-wave'||s.kind==='boss-bolt');s.life=0}}
+ for(const s of this.shots){s.x+=s.vx*dt;s.y+=(s.vy||0)*dt;s.life-=dt;if(s.friendly){for(const e of this.enemies)if(!e.dead&&!e.pacified&&Math.abs(s.x-e.x)<42&&Math.abs(s.y-(e.y-70))<70){this.hit(e,s.damage||30,Math.sign(s.vx));s.life=0;break}}else if(Math.hypot(s.x-player.x,s.y-(player.y-65))<(s.kind==='boss-wave'?37:34)){damage(s.kind==='boss-wave'||s.kind==='boss-bolt');s.life=0}}
  this.shots=this.shots.filter(s=>s.life>0);this.hud();
  },
  draw(){if(!this.config)return;BossFight.draw();for(const t of this.tasks){const x=t.x-cam;if(x< -100||x>W+100)continue;const color=t.done?'#9fd2ac':'#e8c689';glow(x,t.y-43,50,t.done?'#90d9b122':'#e8c68922');
@@ -56,7 +56,7 @@ const Mission={
  for(const s of this.shots){const x=s.x-cam;glow(x,s.y,s.kind?65:30,s.friendly?'#68e5f066':'#e485c166');if(s.kind==='chakra'){Inventory.chakraArt(x,s.y,26,time*15)}else if(s.kind==='nandi'&&ActorArt.enemies.complete&&ActorArt.enemies.naturalWidth){g.save();g.globalAlpha=.8;g.translate(x,s.y+47);g.scale(s.vx>0?-1:1,1);g.drawImage(ActorArt.enemies,3*256,2*256,256,256,-70,-140,140,140);g.restore()}else{ellipse(x,s.y,s.r,s.r,s.friendly?'#c7fcf3':s.tint||'#f3b5e1');line([[x,s.y],[x-s.vx*.04,s.y-(s.vy||0)*.04]],s.friendly?'#90e8f3':s.tint||'#d585bf',3)}}
  
  },
- drawEnemy(e){const x=e.x-cam;if(x< -150||x>W+150)return;const im=ActorArt.enemies,available=im.complete&&im.naturalWidth;g.save();if(e.type==='illusion')g.globalAlpha=.32;g.translate(x,e.y);ellipse(0,2,e.type==='nandi'?48:24,5,'#00171b77');g.scale(-e.dir,1);if(e.boss&&!e.pacified)FightMotion.bossArt(e);if(e.phase==='windup')glow(0,-65,95,'#f4b85d33');
+ drawEnemy(e){const x=e.x-cam;if(x< -150||x>W+150)return;const im=ActorArt.enemies,available=im.complete&&im.naturalWidth;g.save();if(e.type==='illusion')g.globalAlpha=.32;g.translate(x,e.y);ellipse(0,2,e.type==='nandi'?48:24,5,'#00171b77');g.scale(-e.dir,1);if(e.boss&&!e.pacified)FightMotion.bossArt(e);HitResponse.pose(e);if(e.phase==='windup')glow(0,-65,95,'#f4b85d33');
  if(e.type==='spider'){for(let j=0;j<4;j++){const step=Math.sin(time*9+j)*6;line([[-7,-25],[-30-j*5,-44+j*5+step],[-46-j*3,0]],'#777d70',3);line([[7,-25],[30+j*5,-44+j*5-step],[46+j*3,0]],'#777d70',3)}ellipse(0,-28,23,17,'#253537');ellipse(-18,-26,12,11,'#364443');ellipse(-23,-29,3,3,'#e4a66b');ellipse(-15,-31,3,3,'#e4a66b')}
  else if(e.type==='wolf'){const step=Math.sin(time*10)*.4;for(const j of [-1,1]){limb(j*17,-27,step*j,26,7,'#566e70');limb(j*23,-27,-step*j,26,7,'#82938c')}ellipse(0,-42,40,19,'#637e7c');ellipse(-32,-58,17,19,'#7c9389');g.fillStyle='#667f79';g.beginPath();g.moveTo(-44,-66);g.lineTo(-43,-88);g.lineTo(-28,-69);g.fill();line([[-38,-51],[-57,-49]],'#7f978d',12);ellipse(-45,-63,3,2,'#e3dba4');line([[33,-44],[53,-63],[63,-55]],'#647b74',9)}
  else if(e.type==='wisp'){glow(0,-65,45,'#72d7cf66');ellipse(0,-65,18+Math.sin(time*3)*2,23,'#638d88');line([[-8,-68],[-3,-66]],'#edecb8',3);line([[6,-68],[11,-66]],'#edecb8',3)}
@@ -71,7 +71,7 @@ const Mission={
   }else drawActorFrame(ActorArt.heroes[0],e.phase==='windup'?9:8,1,158);
  }
  else if(({andhaka:0,akshay:1,indrajit:2,ravana:3,asmodeus:4}[e.type])!==undefined&&ActorArt.bosses.complete&&ActorArt.bosses.naturalWidth){const id={andhaka:0,akshay:1,indrajit:2,ravana:3,asmodeus:4}[e.type],size=e.type==='ravana'||e.type==='asmodeus'?198:176;if(e.phase==='patrol'||e.phase==='intro')g.translate(0,Math.sin(time*2+id)*1.1);g.drawImage(ActorArt.bosses,id%4*256,Math.floor(id/4)*256,256,256,-size/2,-size*248/256,size,size)}
- else if(available){const row=e.type==='guard'?0:e.type==='nandi'?2:['sentinel','demon','andhaka','akshay','ravana','asmodeus'].includes(e.type)?1:3;let f=e.phase==='attack'||e.phase==='windup'?3:e.phase==='recover'?0:Math.floor(e.walk)%3;if(row===3)f=e.phase==='windup'||e.phase==='attack'?2:e.hurt>0?3:Math.floor(e.walk)%2;const size=e.type==='nandi'?190:e.boss?165:137;if(e.hurt>0)g.globalAlpha=.65;g.drawImage(im,f*256,row*256,256,256,-size*.5,-size,size,size)}
+ else if(available){const row=e.type==='guard'?0:e.type==='nandi'?2:['sentinel','demon','andhaka','akshay','ravana','asmodeus'].includes(e.type)?1:3;let f=e.phase==='attack'||e.phase==='windup'?3:e.phase==='recover'?0:Math.floor(e.walk)%3;if(row===3)f=e.phase==='windup'||e.phase==='attack'?2:e.hurt>0?3:Math.floor(e.walk)%2;const size=e.type==='nandi'?190:e.boss?165:137;g.drawImage(im,f*256,row*256,256,256,-size*.5,-size,size,size)}
  else{glow(0,-70,50,'#8a759466');line([[0,-100],[0,-35]],'#7d7087',28);ellipse(0,-117,15,18,'#a5a18a');line([[-10,-35],[-18,0]],'#514959',13);line([[10,-35],[18,0]],'#514959',13)}
  if(e.phase==='windup'){g.fillStyle='#f5c287';g.font='bold 27px sans-serif';g.fillText('!',-5,-175)}if(e.phase==='attack'&&!e.boss){line([[-12,-70],[-60,-83],[-95,-60]],'#ffd9aa99',4)}g.restore();
  if(!e.boss&&!e.pacified){rect(x-22,e.y-155,44,3,'#0e2526');rect(x-22,e.y-155,44*e.hp/e.max,3,'#e4b288')}

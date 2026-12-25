@@ -81,7 +81,8 @@ const FightMotion={
   bossPose(boss){
     const attack=boss.encounter;
     const phase=boss.phase;
-    const move=attack?.move||'charge';
+    const signature=attack?.signature?.kind;
+    const move=signature==='reversal'?'charge':['tremor','kingfall'].includes(signature)?'pulse':signature?'rift':attack?.move||'charge';
     const result={x:0,y:0,angle:0,sx:1,sy:1,energy:0};
     if(phase==='windup'){
       const duration=attack?.tellDuration||1.05;
@@ -101,8 +102,9 @@ const FightMotion={
       }else{
         const wave=Math.sin(Math.PI*clamp(t/(attack?.attackDuration||.5),0,1));
         result.x=-12*wave;
-        result.y=move==='pulse'?-44*Math.sin(Math.PI*clamp(t/.37,0,1)):-((boss.type==='asmodeus'?27:move==='rift'?20:9)*wave);
-        if(move==='pulse'&&t>=.37)result.sy=.84+.16*smooth((t-.37)/.09);
+        result.y=move==='pulse'?-44*Math.sin(Math.PI*clamp(t/(signature==='kingfall'?.61:signature==='tremor'?.34:.37),0,1)):-((boss.type==='asmodeus'?27:move==='rift'?20:9)*wave);
+        const landing=signature==='kingfall'?.61:signature==='tremor'?.34:.37;
+        if(move==='pulse'&&t>=landing)result.sy=.84+.16*smooth((t-landing)/.09);
         result.angle=-.145*wave;
         result.sy=1+.085*wave;
         result.energy=wave;
