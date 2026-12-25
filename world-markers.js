@@ -35,3 +35,20 @@ function drawExitMarker(x,y,ready){
   g.restore();
   if(Math.abs(player.x-3350)<150)label(x,y-137,ready?'E · CONTINUE THE STORY':'EXIT SEALED · FINISH THE OBJECTIVES');
 }
+
+function drawLedgeTrim(x,p,place){
+  const wood=['city','jungle','camp','village','home'].includes(place);
+  for(let offset=15;offset<p.w-12;offset+=27){
+    const sx=x+offset;
+    if(wood){
+      line([[sx,p.y+1],[sx-3,p.y+20]],'#3e3429ab',1.5);
+      ellipse(sx-9,p.y+9,1.6,1.6,'#d4b88f');
+    }else{
+      line([[sx,p.y+7],[sx+6,p.y+13],[sx+2,p.y+20]],'#172b33aa',1);
+      line([[sx-11,p.y+8],[sx-5,p.y+8]],'#c2ccb24d',1);
+    }
+  }
+  if(wood){
+    line([[x+6,p.y+22],[x+p.w-6,p.y+22]],'#5f4b36',3);
+  }
+}

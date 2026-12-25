@@ -2,8 +2,8 @@
 const Mission={
  enemies:[],shots:[],tasks:[],effects:[],cooldown:0,dodgeCooldown:0,specialCooldown:0,stamina:100,oxygen:60,wave:0,waveWait:0,shake:0,kills:0,sequence:0,finished:false,hitStop:0,
  reset(i){this.enemies=[];this.shots=[];this.tasks=[];this.effects=[];this.cooldown=0;this.dodgeCooldown=0;this.stamina=100;this.oxygen=60;this.wave=0;this.waveWait=0;this.kills=0;this.sequence=0;this.finished=false;this.shake=0;this.hitStop=0;hazards=[];player.attackT=0;player.dodgeT=0;
- const c=MISSION_CONFIG[i];this.config=c;this.specialCooldown=0;this.boss=null;this.tasks=c.nodes.map((n,j)=>({x:n[0],y:n[1]||GROUND,label:n[2],done:false,order:j,who:n[3]}));
- for(const spawn of c.enemies||[])this.spawn(spawn[0],spawn[1],spawn[2]);
+ const c=MISSION_CONFIG[i];this.config=c;this.specialCooldown=0;this.boss=null;this.tasks=c.nodes.map((node,order)=>LevelRoute.task(i,node,order));
+ for(const [index,spawn] of (c.enemies||[]).entries())this.spawn(spawn[0],LevelRoute.plans[i].patrol[index]??spawn[1],spawn[2]);
  if(c.boss)this.boss=this.spawn(c.boss,3100,GROUND,true);if(c.type==='illusion'){this.spawn('illusion',2920);this.spawn('illusion',3260)}
  $('objective').textContent=c.goal;this.hud();
  },
@@ -41,7 +41,7 @@ const Mission={
  if(Math.abs(dx)<110&&Math.abs(dy)<95&&!e.attacked){damage();e.attacked=true}
  if(e.timer<=0){e.phase='recover';e.timer=.65}}
  else if(e.phase==='recover'){if(e.timer<=0){e.phase='patrol';e.timer=.2}}
- else{const range=100;if(Math.abs(dx)<range&&Math.abs(dy)<140&&e.timer<=0){e.phase='windup';e.timer=.55;tone(150,.07,.025)}else if(Math.abs(dx)<650){e.vx=e.dir*105;e.x+=e.vx*dt;e.walk+=dt*9;const support=platforms.find(p=>e.x>p.x+18&&e.x<p.x+p.w-18&&Math.abs(e.y-p.y)<8);if(!support)e.x-=e.vx*dt}else e.vx=0}
+ else{const range=100;if(Math.abs(dx)<range&&Math.abs(dy)<140&&e.timer<=0){e.phase='windup';e.timer=.55;tone(150,.07,.025)}else if(Math.abs(dx)<650){e.vx=e.dir*105;e.x+=e.vx*dt;e.walk+=Math.abs(e.vx)*dt/27;const support=platforms.find(p=>e.x>p.x+18&&e.x<p.x+p.w-18&&Math.abs(e.y-p.y)<8);if(!support)e.x-=e.vx*dt}else e.vx=0}
  e.x=clamp(e.x,Math.max(35,e.origin-340),Math.min(3270,e.origin+340));
  }
  for(const s of this.shots){s.x+=s.vx*dt;s.y+=(s.vy||0)*dt;s.life-=dt;if(s.friendly){for(const e of this.enemies)if(!e.dead&&!e.pacified&&Math.abs(s.x-e.x)<42&&Math.abs(s.y-(e.y-70))<70){this.hit(e,s.damage||30);s.life=0;break}}else if(Math.hypot(s.x-player.x,s.y-(player.y-65))<(s.kind==='boss-wave'?37:34)){damage(s.kind==='boss-wave'||s.kind==='boss-bolt');s.life=0}}
