@@ -1,7 +1,7 @@
 'use strict';
 // Damage is released on the swing/cast contact frame, not on button-down.
 const Combat={last:-10,combo:0,effects:[],
- tick(dt){for(const e of Mission.enemies){HitResponse.tick(e,dt);e.deathT=Math.max(0,(e.deathT||0)-dt)}this.effects=this.effects.filter(e=>(e.life-=dt)>0);
+ tick(dt){for(const e of Mission.enemies){HitResponse.tick(e,dt);DefeatMotion.tick(e,dt)}this.effects=this.effects.filter(e=>(e.life-=dt)>0);
  const c=player.combat;if(!c)return;c.elapsed+=dt;if(c.elapsed>=c.release&&!c.released){c.released=true;Mission.strike()}if(c.kind==='melee'&&Math.abs(c.elapsed-c.release)<.085)player.x=clamp(player.x+c.direction*FightMotion.swing(c).drive*Math.cos((c.elapsed-c.release)/.17*Math.PI)*dt,25,WORLD-35);if(c.elapsed>=c.duration){player.combat=null;player.attackT=0}},
  draw(){for(const e of this.effects){g.save();g.globalAlpha=clamp(e.life/.18,0,1);g.fillStyle=e.color;g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(e.text,e.x-cam,e.y-(.65-e.life)*40);g.restore()}},
 };
@@ -22,7 +22,7 @@ Mission.strike=function(){const c=player.combat;if(!c)return;if(c.kind==='chakra
   if(c.weaponId==='staff'&&!e.boss&&e.hp<before)e.timer=.55;
   hit=true;
  }if(hit){this.shake=.10;this.hitStop=.035}else tone(220,.07,.035,'triangle')};
-Mission.hit=function(e,power,direction){if(e.type==='nandi'){e.stun=.18;burst(e.x,e.y-65,'#a7f6e1',8);return}if(e.boss&&this.config.type==='conduits'&&!this.tasks.every(t=>t.done)){toast(e.type==='rama'?'Break the mirror seals around Rama first.':'Disable the three shield conduits first.');return}if(e.boss){const scale=BossFight.damageScale(e);if(!scale)return;power=Math.max(1,Math.round(power*scale));if(e.phase==='recover'&&player.counterT>0){player.counterT=0;power=Math.round(power*1.55);toast('Counter strike!');burst(e.x,e.y-80,'#f9dc9a',18)}}const x=e.x,hp=e.hp;baseHit(e,power);if(e.hp<hp){e.x=x;HitResponse.apply(e,hp-e.hp,direction||player.combat?.direction||player.face);this.hitStop=.03;Combat.effects.push({text:String(hp-e.hp),x:e.x,y:e.y-145,life:.65,color:'#f3dfaf'});if(e.dead)e.deathT=.32}};
+Mission.hit=function(e,power,direction){if(e.type==='nandi'){e.stun=.18;burst(e.x,e.y-65,'#a7f6e1',8);return}if(e.boss&&this.config.type==='conduits'&&!this.tasks.every(t=>t.done)){toast(e.type==='rama'?'Break the mirror seals around Rama first.':'Disable the three shield conduits first.');return}if(e.boss){const scale=BossFight.damageScale(e);if(!scale)return;power=Math.max(1,Math.round(power*scale));if(e.phase==='recover'&&player.counterT>0){player.counterT=0;power=Math.round(power*1.55);toast('Counter strike!');burst(e.x,e.y-80,'#f9dc9a',18)}}const x=e.x,hp=e.hp,wasDead=e.dead;baseHit(e,power);if(e.hp<hp){e.x=x;HitResponse.apply(e,hp-e.hp,direction||player.combat?.direction||player.face);this.hitStop=.03;Combat.effects.push({text:String(hp-e.hp),x:e.x,y:e.y-145,life:.65,color:'#f3dfaf'});}if(!wasDead&&e.dead){DefeatMotion.begin(e,direction||player.combat?.direction||player.face);if(e.boss)BossScenes.resolve(e)}};
 Mission.dodge=function(){const before=this.dodgeCooldown;baseDodge();if(this.dodgeCooldown>before){player.combat=null;this.attackBuffer=0;player.attackT=0;player.strikePending=0;player.dodgeT=.3;
  const move=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
  player.dodgeDir=move||player.face;
@@ -67,7 +67,7 @@ Mission.update=function(dt){
    ],null,{phase:'event',type:'rewind'});
  }
 };
-Mission.draw=function(){baseDraw();for(const e of this.enemies)if(e.dead&&e.deathT>0){g.save();g.globalAlpha=e.deathT/.32;g.translate(0,(.32-e.deathT)*15);this.drawEnemy({...e,dead:false,hurt:.3,phase:'recover'});g.restore()}Combat.draw();Quest.drawRebuild()};
+Mission.draw=function(){baseDraw();for(const e of this.enemies)if(e.dead)DefeatMotion.draw(e);Combat.draw();Quest.drawRebuild()};
 
 
 

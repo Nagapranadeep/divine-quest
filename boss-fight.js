@@ -20,7 +20,8 @@ const BossFight={
       boss.encounter={round:0,move:null,elapsed:0,targets:[],phaseTwo:false};
       boss.phase='intro';boss.timer=1.05;this.setupTerrain(boss);
       Checkpoints.set(this.left+20,GROUND);
-      toast(Mission.config.bossName);
+      BossScenes.arrive(boss);
+      return;
     }
     const fight=boss.encounter;
     if(boss.type==='rishi'&&level===24&&ArenaMotion.busy('rewind'))return;

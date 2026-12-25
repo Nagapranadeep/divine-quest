@@ -1,6 +1,6 @@
 'use strict';
 // Scene timing and claims are tied to actual mission state and available equipment.
-const StoryRules={shouldMid(){const c=Mission.config;if(!c||!Campaign.ready()||!Mission.tasks.every(t=>t.done))return false;if(c.boss)return c.type==='conduits'||player.x>2680;return Mission.ready()}};
+const StoryRules={shouldMid(){const c=Mission.config;if(!c||!Campaign.ready()||!Mission.tasks.every(t=>t.done))return false;if(c.boss&&BossScenes.waiting())return false;if(c.boss)return c.type==='conduits'||player.x>2680;return Mission.ready()}};
 CHAPTERS[0].mid=[['Expedition record','Six researchers entered the chamber. The guardian woke when we tried to remove the Linga. Preserve it where it belongs.'],['Samanvitha','The records explain what happened. We need the photograph, the six-symbol rubbing, and the blue-stone trace.'],['Naga','Evidence first. We will let it tell the story.']];
 CHAPTERS[1].mid=[['Samanvitha','We have reached the first villager. Others are still waiting near the flooded steps.'],['Naga','We shelter them together. Nobody gets left behind.']];
 CHAPTERS[1].choice=['Give the child our umbrella','Let Samanvitha lead the rescue'];CHAPTERS[1].reply=[['Naga','The child can keep the umbrella. We will guide the others through the rain.'],['Samanvitha','I will find the safest path. Keep those restless spirits away from the villagers.']];
