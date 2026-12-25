@@ -12,7 +12,7 @@ const Fieldcraft={
     4:{x:2295,y:438,title:'A quieter take',speaker:'Naga',line:'Leave the recorder running. I want to remember the way the forest sounded after the patrol left.'},
     14:{x:1770,y:455,title:'An envoy’s token',speaker:'Protective serpent',line:'The trapped envoys left this token to guide anyone brave enough to come looking.'}
   },
-  setup(i){this.state={sluices:[false,false],drains:[null,null],lamps:[false,false],braced:false,gateLift:0,leverPull:0,rejoin:false};if(i===1&&save.discoveries?.[1])this.openShortcut()},
+  setup(i){this.state={sluices:[false,false],drains:[null,null],lamps:[false,false],ignition:[null,null],braced:false,gateLift:0,leverPull:0,rejoin:false};if(i===1&&save.discoveries?.[1])this.openShortcut()},
   openShortcut(){
     const [left,right]=LevelRoute.plans[1].gaps[2];
     if(!platforms.some(p=>p.x===left&&p.y===GROUND&&p.w===right-left))platforms.push(LevelRoute.platform(left,GROUND,right-left,23));
@@ -30,6 +30,19 @@ const Fieldcraft={
           platforms.push(LevelRoute.platform(left,GROUND,right-left,23));
           burst((left+right)/2,GROUND,'#b3f3e8',15);
           toast(i?'River path exposed · reach the elder and lantern keeper':'Footbridge exposed · cross to the child');
+        }
+      }
+    }
+    if(level===4){
+      if(player.performance==='lightLantern'&&(Math.abs(player.vx)>60||s.ignition.every(i=>!i||i.elapsed>.39)))player.performance='';
+      for(const [index,ignition] of s.ignition.entries()){
+        if(!ignition||s.lamps[index])continue;
+        ignition.elapsed=Math.min(.85,ignition.elapsed+dt);
+        if(ignition.elapsed>=.85){
+          s.lamps[index]=true;
+          const lamp=this.lamps[index];
+          burst(lamp.x,GROUND-48,'#ffd99c',10);
+          toast(lamp.label+' lit · patrol lane revealed');
         }
       }
     }
@@ -80,6 +93,8 @@ const Fieldcraft={
       if(Mission.tasks[0]?.done&&!s.sluices[1])return {...this.sluices[1],label:'Open the riverside sluice · E',instruction:'Cross the exposed footbridge, then press E at the second brass valve to drain the path to the elder.'};
     }
     if(level===4&&Campaign.state.wood.every(Boolean)){
+      const lighting=s.ignition.findIndex((item,i)=>item&&!s.lamps[i]);
+      if(lighting>=0)return {...this.lamps[lighting],label:'Lantern is catching',instruction:'Watch the flame spread its light across the patrol lane.'};
       const index=s.lamps.indexOf(false);
       if(index>=0)return {...this.lamps[index],label:'Light the '+this.lamps[index].label.toLowerCase()+' · E',instruction:'Place a watch lantern with E. Its light marks where the next patrol can enter. Light both before feeding the campfire.'};
     }
@@ -104,8 +119,15 @@ const Fieldcraft={
       }
     }
     if(level===4){
-      const i=this.lamps.findIndex((point,j)=>!s.lamps[j]&&this.near(point,72));
-      if(i>=0){s.lamps[i]=true;burst(this.lamps[i].x,GROUND-36,'#ffd38c',15);toast(this.lamps[i].label+' lit · '+s.lamps.filter(Boolean).length+'/2');return true}
+      const i=this.lamps.findIndex((point,j)=>!s.ignition[j]&&this.near(point,72));
+      if(i>=0){
+        s.ignition[i]={elapsed:0};
+        player.performance='lightLantern';
+        player.face=this.lamps[i].x>=player.x?1:-1;
+        burst(this.lamps[i].x,GROUND-49,'#f5c783',5);
+        toast('Lighting '+this.lamps[i].label.toLowerCase());
+        return true;
+      }
       if(!Campaign.state.lit&&Math.abs(player.x-1350)<100&&!s.lamps.every(Boolean)){toast('Light the west and east watch lanterns before feeding the campfire.');return true}
     }
     if(level===6&&this.near({x:850})&&!s.braced&&!Mission.tasks[1]?.done){
@@ -128,7 +150,40 @@ const Fieldcraft={
     if(level===6)return[{label:'Naga braces the lever for Samanvitha · Q, E',done:s.braced||!!Mission.tasks[1]?.done}];
     return [];
   },
-  current(x){return level===3? x>800&&x<1410?26:x>1610&&x<2290?-24:0:0},
+  currents:[[800,1410,32],[1610,2290,-29]],
+  current(x){
+    if(level!==3)return 0;
+    for(const [left,right,speed] of this.currents){
+      if(x>left&&x<right)return speed*smooth(Math.min(1,(x-left)/95,(right-x)/95));
+    }
+    return 0;
+  },
+  drawCurrent(){
+    for(const [left,right,speed] of this.currents){
+      const dir=Math.sign(speed),width=right-left;
+      for(let i=0;i<14;i++){
+        const phase=((time*dir*.18+i/14)%1+1)%1;
+        const x=left+phase*width-cam;
+        const y=347+(i%4)*29+Math.sin(time*2+i)*3;
+        const opacity=Math.min(1,phase*9,(1-phase)*9);
+        if(x< -45||x>W+45)continue;
+        g.save();g.globalAlpha=.65*opacity;
+        line([[x,y],[x+dir*24,y],[x+dir*15,y-6]],'#93d9e3',1.8);
+        ellipse(x-dir*12,y+3,1.7,1.7,'#c4f4f3');g.restore();
+      }
+    }
+  },
+  swimWake(actor){
+    const speed=this.current(actor.x);
+    const movement=Math.min(1,(Math.abs(actor.vx||0)+Math.abs(actor.vy||0)+Math.abs(speed))/165);
+    if(movement<.12)return;
+    const dir=Math.sign(actor.vx||speed||actor.face||1);
+    for(let i=0;i<6;i++){
+      const phase=(time*1.45+i/6)%1;
+      g.save();g.globalAlpha=(1-phase)*movement*.58;
+      ellipse(actor.x-cam-dir*(18+phase*62),actor.y-55-phase*31+Math.sin(i)*8,2+phase*2,2+phase*2,'#a9eced');g.restore();
+    }
+  },
   floodDrag(x){return level===1&&x>710&&x<823&&!this.state.sluices[0] ? .86 :1},
   drawPost(point,active,kind){
     const x=point.x-cam;
@@ -167,14 +222,8 @@ const Fieldcraft={
         line([[left-cam,y+lineNo*10],[right-cam,y+lineNo*10+Math.sin(time*3+lineNo)*4]],'#acdce185',1);
       this.drawPost({...point,turn:smooth((s.drains[i]?.elapsed||0)/.6)*Math.PI*.85},!!s.drains[i],'valve');
     });
-    if(level===3)for(const [left,right,dir] of [[800,1410,1],[1610,2290,-1]]){
-      for(let i=0;i<5;i++){
-        const fraction=((time*.23*dir+i/5)%1+1)%1;
-        const x=left+(right-left)*fraction-cam;
-        line([[x,385],[x+21*dir,385],[x+13*dir,379]],'#a5e6ea88',2);
-      }
-    }
-    if(level===4)this.lamps.forEach((point,i)=>this.drawPost(point,s.lamps[i],'lamp'));
+    if(level===3){this.drawCurrent();this.swimWake(player);this.swimWake(companion)}
+    if(level===4)this.lamps.forEach((point,i)=>this.drawLantern(point,s.ignition[i],s.lamps[i]));
     if(level===6){
       this.drawLever(s);
       const x=916-cam;
@@ -188,6 +237,21 @@ const Fieldcraft={
       glow(x,cache.y-23,24,'#dfbd7b55');
       ellipse(x,cache.y-18,10,7,'#ceab77');
       if(this.near(cache,140))label(x,cache.y-49,'OPTIONAL · '+cache.title+' · E');
+    }
+  },
+  drawLantern(point,ignition,lit){
+    const x=point.x-cam;
+    if(x< -135||x>W+135)return;
+    this.drawPost(point,lit,'lamp');
+    if(!ignition)return;
+    const power=smooth(ignition.elapsed/.85);
+    const spread=power*(lit?.94+.06*Math.sin(time*7):1);
+    glow(x,GROUND-48,20+spread*121,'#ffd58a'+Math.round(spread*110).toString(16).padStart(2,'0'));
+    ellipse(x,GROUND-4,spread*84,spread*8,'#f7ca6930');
+    Elements.fire(x,GROUND-42,time,.13+spread*.27);
+    if(!lit)for(let i=0;i<4;i++){
+      const age=(ignition.elapsed*2.5+i/4)%1;
+      ellipse(x+Math.sin(i*5+age*3)*9,GROUND-49-age*22,1.7,1.7,'#ffe5ad');
     }
   },
   drawLever(s){

@@ -19,6 +19,7 @@ function showDialogue(lines,done,options={}){Cinematic.start(lines,options);keys
 function nextDialogue(){if(choicePending)return;if(!dialogueQueue.length){Cinematic.finish();$('dialogue').hidden=true;const fn=dialogueDone;dialogueDone=null;fn?.();return}const [speaker,text]=dialogueQueue.shift();$('speaker').textContent=speaker;$('speech').textContent=text;Cinematic.caption(speaker,text);$('choices').replaceChildren();$('nextBtn').hidden=false;const portrait=$('portrait');const names={Naga:'naga',Samanvitha:'samanvitha',Rambabu:'rambabu',Rishi:'rishi',Rama:'naga'};const support={'Naga’s mother':'mother','The editor':'editor','The stranger':'stranger','Village chief':'chief','The sage':'sage','Protective serpent':'serpent',Nandi:'nandi','Expedition record':'expedition'};const file=support[speaker]?'support-'+support[speaker]+'.webp':names[speaker]?names[speaker]+(['Naga','Samanvitha','Rama'].includes(speaker)?'-avatar.webp':'-portrait.webp'):MYTH_PORTRAITS[speaker]!==undefined?'myth-'+speaker.toLowerCase()+'.webp':null;portrait.replaceChildren();portrait.hidden=!file;portrait.style.visibility=file?'visible':'hidden';if(file){const image=new Image();image.src='assets/'+file;image.alt=speaker+' — full portrait';image.width=112;image.height=140;portrait.append(image)}tone(speaker==='Naga'?165:220,.1,.025)}
 function askChoice(){Cinematic.finish();const c=CHAPTERS[level];choicePending=true;$('dialogue').hidden=false;$('speaker').textContent='A SHARED MOMENT';$('speech').textContent='What will you choose?';$('portrait').style.visibility='hidden';$('choices').replaceChildren();$('nextBtn').hidden=true;c.choice.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{choicePending=false;if(save.choices[level]===undefined&&i===0)save.trust++;save.choices[level]=i;persist();showDialogue([c.reply[i]],()=>toast(i===0?'✧ A shared memory added to your journal':'✧ A new perspective added to your journal'))};$('choices').append(b)})}
 function loadLevel(index){clearTimeout(toastTimer);document.getElementById('toast').classList.remove('visible');level=index;save.chapter=level;persist();health=5;checkpoint=120;midSeen=false;ending=false;invuln=0;active=0;cam=0;particles=[];flash=1;player={x:120,y:GROUND,vx:0,vy:0,grounded:true,face:1,walk:0};companion={x:65,y:GROUND,walk:0};
+ ArenaMotion.reset();
  platforms=LevelRoute.build(level);
  hazards=LevelRoute.danger(level);
  $('chapterNum').textContent='CHAPTER '+String(level+1).padStart(2,'0')+' / '+CHAPTERS.length;$('chapterTitle').textContent=CHAPTERS[level].title;$('sceneLabel').textContent=CHAPTERS[level].place;Mission.reset(level);Checkpoints.reset();updateHUD();state='play';paused=false;$('pauseOverlay').hidden=true;$('landing').hidden=true;$('play').hidden=false;$('continueBtn').hidden=false;canvas.focus({preventScroll:true});showDialogue(CHAPTERS[level].intro,null,{phase:'intro'});window.scrollTo({top:0,behavior:'smooth'})}
@@ -42,7 +43,7 @@ function damage(bossAttack=false){if(invuln>0){if(bossAttack)BossFight.tryCounte
 function burst(x,y,color,n=20){for(let i=0;i<n;i++)particles.push({x,y,vx:(hash(time+i)-.5)*220,vy:-hash(time+i+10)*170,life:1,color})}
 function update(dt){if(state!=='play'||paused||Cinematic.running||$('modal').open||!$('dialogue').hidden)return;if(Mission.hitStop>0){Mission.hitStop=Math.max(0,Mission.hitStop-dt);return;}
  invuln=Math.max(0,invuln-dt);flash=Math.max(0,flash-dt*1.7);jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=player.grounded?.14:Math.max(0,coyote-dt);
- Fieldcraft.tick(dt);
+ Fieldcraft.tick(dt);ArenaMotion.advance(dt);
  const bracing=level===6&&active===0&&Fieldcraft.state.braced;
  const move=bracing?0:(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
  const dodging=player.dodgeT>0;
@@ -93,7 +94,7 @@ function drawWorld(){g.save();if(Mission.shake>0)g.translate(Math.sin(time*90)*M
  for(const h of hazards){const x=h.x-cam;glow(x,h.y,34,'#ee70502b');if(level===5){line([[x-19,h.y+3],[x-8,h.y-6],[x+3,h.y+4],[x+15,h.y-6]],'#b19066',7);ellipse(x+18,h.y-6,7,5,'#bba174')}else{g.save();g.translate(x,h.y);g.rotate(time*2);g.strokeStyle='#e1a07b';g.lineWidth=3;g.strokeRect(-11,-11,22,22);g.restore();ellipse(x,h.y,6,6,'#df7a60')}}
  const restX=LevelRoute.checkpoint(level),cx=restX-cam;glow(cx,465,75,'#e2bd6835');rect(cx-12,454,24,25,'#8c7144');rect(cx-8,459,16,15,'#f1d58c');line([[cx-12,454],[cx,445],[cx+12,454]],'#d1b580',2);if(Math.abs(player.x-restX)<100)label(cx,430,'E · REST');
 
- Mission.draw();Fieldcraft.draw();Quest.drawCompass();
+ Mission.draw();ArenaMotion.draw();Fieldcraft.draw();Quest.drawCompass();
  drawExitMarker(3350-cam,GROUND,Mission.ready());
  const f=player.face;character(companion.x,companion.y,1-active,companion.walk,companion.vx||0,companion.performance==='leverHold'?1:((companion.vx||0)<-5?-1:f),companion.performance==='leverHold'?1:.98,companion);if(invuln<=0||Math.floor(time*12)%2===0)character(player.x,player.y,active,player.walk,player.vx,f,1,player);label(player.x-cam,player.y-166,active?'SAMANVITHA':'NAGA');
  for(const p of particles){g.globalAlpha=p.life;ellipse(p.x-cam,p.y,2,2,p.color)}g.globalAlpha=1;

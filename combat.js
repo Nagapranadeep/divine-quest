@@ -8,7 +8,7 @@ const Combat={last:-10,combo:0,effects:[],
 const baseMissionUpdate=Mission.update.bind(Mission),baseHit=Mission.hit.bind(Mission),baseDodge=Mission.dodge.bind(Mission),baseDraw=Mission.draw.bind(Mission),baseReady=Mission.ready.bind(Mission),baseReset=Mission.reset.bind(Mission);
 const baseInteract=Mission.interact.bind(Mission);
 Mission.interact=function(){const before=this.tasks.find(t=>!t.done&&Math.abs(player.x-t.x)<110&&Math.abs(player.y-t.y)<125);const result=baseInteract();if(before?.done){before.resolvedAt=time;Checkpoints.set(player.x,player.y);health=Math.min(5,health+1);updateHUD();if(this.config.type==='rescue'){showDialogue([[active?'Samanvitha':'Naga','You are safe now. Come with us—we will get you to shelter.']],null,{phase:'end',type:'rescue'})}else if(this.config.type==='rebuild'){showDialogue([['Samanvitha',before.label+' is restored. A place to live matters more than another treasure.']],null,{phase:Mission.ready()?'end':'event',type:'rebuild'})}}return result};
-Mission.reset=function(i){baseReset(i);player.combat=null;player.hurtT=0;this.attackBuffer=0;Combat.combo=0;Combat.effects=[];this.rewound=false;this.rewindPreview=0;this.history=[];this.historyClock=0};
+Mission.reset=function(i){baseReset(i);player.combat=null;player.hurtT=0;this.attackBuffer=0;Combat.combo=0;Combat.effects=[];this.rewound=false;this.rewindPreview=0;this.rewindSettle=0;this.history=[];this.historyClock=0};
 Mission.attack=function(){if(state!=='play'||paused||!$('dialogue').hidden||$('modal').open )return;if(this.cooldown>0||player.combat){this.attackBuffer=.18;return}this.attackBuffer=0;if(this.stamina<14){toast('Catch your breath—energy is recovering.');return}this.stamina-=14;Combat.combo=time-Combat.last<1?Combat.combo%3+1:1;Combat.last=time;const peaceful=this.config.type==='nandi',weapon=Inventory.equipped(),style=Inventory.style(weapon),duration=peaceful?.5:active?.64:style.duration;player.combat={elapsed:0,duration,release:active?.30:style.release,weaponId:weapon,released:false,kind:peaceful?'ward':active?'cast':'melee',who:active,direction:player.face,combo:Combat.combo,weapon:weaponName()};player.attackT=duration;player.strikePending=0;this.cooldown=duration;tone(active?430:170,.12,.05,active?'sine':'triangle');this.hud()};
 Mission.strike=function(){const c=player.combat;if(!c)return;if(c.kind==='ward'){invuln=Math.max(invuln,.24);burst(player.x,player.y-65,'#a6f6dd',14);toast('Keep your weapons lowered. Dodge and light the peace seals.');return}if(c.who===1){const close=this.enemies.find(e=>!e.dead&&!e.pacified&&Math.abs(e.x-player.x)<65&&Math.abs(e.y-player.y)<100&&(e.x-player.x)*c.direction> -28);if(close){this.hit(close,30);burst(close.x,close.y-75,'#9bdff4',10);return}this.shots.push({x:player.x+c.direction*(player.spriteHand?.x??39),y:player.y+(player.spriteHand?.y??-81),vx:c.direction*670,vy:0,life:1.25,friendly:true,caster:1,r:10,damage:30});tone(720,.2,.07);return}const style=Inventory.style(c.weaponId);let hit=false;
  for(const e of this.enemies){
@@ -30,7 +30,43 @@ Mission.dodge=function(){const before=this.dodgeCooldown;baseDodge();if(this.dod
  player.cleanDodge=true;
  this.cooldown=Math.max(this.cooldown,.18)}};
 Mission.ready=function(){return baseReady()&&(!this.config?.clearEnemies||!this.enemies.some(e=>!e.dead&&!e.pacified))};
-Mission.update=function(dt){Combat.tick(dt);baseMissionUpdate(dt);if(this.attackBuffer>0){this.attackBuffer=Math.max(0,this.attackBuffer-dt);if(!player.combat&&this.cooldown<=0)this.attack()}if(level===24&&this.boss&&!this.boss.dead){this.historyClock+=dt;if(this.historyClock>.08){this.historyClock=0;this.history.push({x:player.x,y:player.y,bx:this.boss.x});if(this.history.length>24)this.history.shift()}if(!this.rewound&&!this.rewindPreview&&this.boss.hp<this.boss.max*.5){this.rewindPreview=1.35;this.rewindTarget=this.history[0];toast('Time rift forming · glowing ledges mark where the arena will shift')}if(this.rewindPreview>0){this.rewindPreview-=dt;if(this.rewindPreview<=0){this.rewindPreview=0;this.rewound=true;const old=this.rewindTarget;if(old){this.boss.x=clamp(old.bx,BossFight.left+28,BossFight.right-28)}BossFight.reverseTerrain();this.boss.hp=Math.min(this.boss.max,this.boss.hp+45);this.shots=[];showDialogue([['Rishi','You have felt it now—the battlefield turns back.'],['Samanvitha','The rift can only do that once. We remember his attacks. Keep fighting!']],null,{phase:'event',type:'rewind'})}}}};
+Mission.update=function(dt){
+ Combat.tick(dt);
+ baseMissionUpdate(dt);
+ if(this.attackBuffer>0){
+   this.attackBuffer=Math.max(0,this.attackBuffer-dt);
+   if(!player.combat&&this.cooldown<=0)this.attack();
+ }
+ const boss=this.boss;
+ if(level!==24||!boss||boss.dead)return;
+ this.historyClock+=dt;
+ if(this.historyClock>.08){
+   this.historyClock=0;this.history.push({bx:boss.x});
+   if(this.history.length>24)this.history.shift();
+ }
+ if(!this.rewound&&!this.rewindPreview&&boss.hp<boss.max*.5){
+   this.rewindPreview=1.35;this.rewindTarget=this.history[0];
+   toast('Time rift forming · glowing ledges mark where the arena will shift');
+ }
+ if(this.rewindPreview>0){
+   this.rewindPreview=Math.max(0,this.rewindPreview-dt);
+   if(this.rewindPreview===0){
+     this.rewound=true;this.shots=[];
+     BossFight.reverseTerrain(boss,this.rewindTarget,()=>{
+       if(boss.dead)return;
+       boss.hp=Math.min(boss.max,boss.hp+45);
+       this.rewindSettle=.28;
+     });
+   }
+ }
+ if(this.rewindSettle>0){
+   this.rewindSettle=Math.max(0,this.rewindSettle-dt);
+   if(this.rewindSettle===0)showDialogue([
+    ['Rishi','You have felt it now. The battlefield turns back.'],
+    ['Samanvitha','The rift can only do that once. Keep fighting!']
+   ],null,{phase:'event',type:'rewind'});
+ }
+};
 Mission.draw=function(){baseDraw();for(const e of this.enemies)if(e.dead&&e.deathT>0){g.save();g.globalAlpha=e.deathT/.32;g.translate(0,(.32-e.deathT)*15);this.drawEnemy({...e,dead:false,hurt:.3,phase:'recover'});g.restore()}Combat.draw();Quest.drawRebuild()};
 
 

@@ -14,13 +14,18 @@ function character(x,y,who,walk=0,vx=0,face=1,scale=1,actor=player){g.save();g.t
  if(actor===player||actor===companion){
    const motion=actor.anim||{};
    const land=Math.min(1,(motion.land||0)/.18);
-   const inAir=actor.grounded===false&&CHAPTERS[level].outfit!=='dive';
+   const swimming=level===3&&actor.grounded===false;
+   const inAir=actor.grounded===false&&!swimming;
    const velocity=motion.lastVy||0;
    const airborneStretch=inAir?clamp(-velocity/900,-.025,.045):0;
    const dash=Math.max(0,(actor.dodgeT||0)/.3);
    const compression=land*.057+dash*.036;
    const lean=(actor.combat?0:Math.min(1,Math.abs(vx)/320)*.022)+dash*.095;
-   g.rotate(lean);
+   const swimAngle=swimming
+     ?clamp((actor.vy||0)/2700,-.12,.12)+Math.sin(time*5)*.021
+     :0;
+   if(swimming)g.translate(0,Math.sin(time*5)*1.4);
+   g.rotate(lean+swimAngle);
    g.scale(1+compression*.55,1-compression+airborneStretch);
  }
  SpriteMotion.draw(g,actor,who,166);if((actor.dodgeT||0)>0){g.save();g.globalAlpha=Math.sin((1-actor.dodgeT/.3)*Math.PI)*.6;line([[-25,-78],[-60,-78]],'#a7f4e699',2);g.restore()}g.restore()}
