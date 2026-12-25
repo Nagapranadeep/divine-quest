@@ -4,7 +4,12 @@
 const Follower={route:[],distance:70,
  reset(){const floor=platforms.find(p=>player.x>p.x+16&&player.x<p.x+p.w-16&&Math.abs(player.y-p.y)<10),x=floor?clamp(player.x-player.face*60,floor.x+22,floor.x+floor.w-22):player.x;Object.assign(companion,{x,y:player.y,vx:0,vy:0,grounded:player.grounded,walk:0});this.route=[{x,y:player.y,grounded:player.grounded},{x:player.x,y:player.y,grounded:player.grounded}];this.distance=70},
  at(distance){let travelled=0;for(let i=this.route.length-1;i>0;i--){const a=this.route[i],b=this.route[i-1],len=Math.hypot(a.x-b.x,a.y-b.y);if(travelled+len>=distance&&len>.001){const t=(distance-travelled)/len;return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),grounded:a.grounded&&b.grounded}}travelled+=len}return this.route[0]},
- update(dt){if(!this.route.length)this.reset();const last=this.route[this.route.length-1],d=Math.hypot(player.x-last.x,player.y-last.y);if(d>180){this.reset();return}if(d>.15)this.route.push({x:player.x,y:player.y,grounded:player.grounded});else last.grounded=player.grounded;while(this.route.length>650)this.route.shift();let target=this.at(this.distance);if(player.grounded&&Math.abs(player.vx)<25&&!target.grounded){this.distance=Math.max(0,this.distance-dt*190);target=this.at(this.distance)}else if(Math.abs(player.vx)>30)this.distance=lerp(this.distance,70,1-Math.exp(-dt*4));const oldX=companion.x,oldY=companion.y;companion.x=target.x;companion.y=target.y;companion.vx=(companion.x-oldX)/dt;companion.vy=(companion.y-oldY)/dt;companion.grounded=target.grounded;companion.walk+=Math.abs(companion.vx)*dt*.035}
+ update(dt){if(!this.route.length)this.reset();const last=this.route[this.route.length-1],d=Math.hypot(player.x-last.x,player.y-last.y);if(d>180){this.reset();return}if(d>.15)this.route.push({x:player.x,y:player.y,grounded:player.grounded});else last.grounded=player.grounded;while(this.route.length>650)this.route.shift();let target=this.at(this.distance);
+ if(level===6&&Fieldcraft.state.rejoin){
+   this.distance=Math.max(70,this.distance-dt*210);
+   target=this.at(this.distance);
+   if(this.distance===70)Fieldcraft.state.rejoin=false;
+ }else if(player.grounded&&Math.abs(player.vx)<25&&!target.grounded){this.distance=Math.max(0,this.distance-dt*190);target=this.at(this.distance)}else if(Math.abs(player.vx)>30)this.distance=lerp(this.distance,70,1-Math.exp(-dt*4));const oldX=companion.x,oldY=companion.y;companion.x=target.x;companion.y=target.y;companion.vx=(companion.x-oldX)/dt;companion.vy=(companion.y-oldY)/dt;companion.grounded=target.grounded;companion.walk+=Math.abs(companion.vx)*dt*.035}
 };
 const Checkpoints={point:null,timer:0,groundTime:0,
  reset(){this.point={x:120,y:GROUND,level};this.timer=0;this.groundTime=0;Follower.reset()},

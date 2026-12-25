@@ -27,16 +27,24 @@ function finishLevel(){if(ending||Cinematic.running||choicePending)return false;
 function pause(){if(state!=='play')return;paused=!paused;keys={};$('pauseOverlay').hidden=!paused}
 function title(){Cinematic.finish();state='title';keys={};paused=false;$('play').hidden=true;$('landing').hidden=false;$('dialogue').hidden=true;$('pauseOverlay').hidden=true;$('continueBtn').hidden=false}
 function interact(){if(state!=='play'||paused||$('modal').open)return;if(!$('dialogue').hidden){nextDialogue();return}if(Mission.interact())return;if(Math.abs(player.x-LevelRoute.checkpoint(level))<90){health=5;Checkpoints.set();updateHUD();toast('Rested at the lantern · health restored')}else toast(Mission.config.goal)}
-function switchCharacter(){if(state!=='play'||paused||!$('dialogue').hidden||$('modal').open||player.combat)return;if(level===6&&active===1&&Fieldcraft.state.braced){toast('Naga is holding the lever until Samanvitha activates Water.');return}active=1-active;tone(active?392:294,.25);toast((active?'Samanvitha · higher jump & symbol reader':'Naga · faster movement & field reporter')+' · '+outfitName())}
+function switchCharacter(){if(state!=='play'||paused||!$('dialogue').hidden||$('modal').open||player.combat)return;if(level===6&&active===1&&Fieldcraft.state.braced){toast('Naga is holding the lever until Samanvitha activates Water.');return}if(level===6&&active===0&&Fieldcraft.state.braced){
+  const start=Fieldcraft.lever.baseX;
+  Follower.route=[{x:start,y:GROUND,grounded:true}];
+  player.performance='';player.x=start+35;
+  player.vx=0;player.vy=0;
+  Fieldcraft.holdPose(companion);
+ }active=1-active;tone(active?392:294,.25);toast((active?'Samanvitha · higher jump & symbol reader':'Naga · faster movement & field reporter')+' · '+outfitName())}
 function outfitName(){return {city:'casual clothes',field:'expedition gear',rain:'rain jacket',camp:'camp knitwear',dive:'diving suit',stealth:'night gear',winter:'winter coat',ritual:'ceremonial shawl'}[CHAPTERS[level].outfit]}
-function input(code,down){if(Cinematic.running){if(down&&(code==='Enter'||code==='KeyE'))Cinematic.advance();if(down&&code==='Escape')Cinematic.skip();keys[code]=false;return}if(down&&!keys[code]){if(['Space','ArrowUp','KeyW'].includes(code))jumpBuffer=.18;if(code==='KeyE'||code==='Enter')interact();if(code==='KeyQ')switchCharacter();if(code==='KeyF')Mission.attack();if(code==='KeyR')Mission.special();if(code==='ShiftLeft'||code==='ShiftRight')Mission.dodge();if(code==='Escape')pause();if(code==='KeyJ')showJournal()}keys[code]=down}
+function input(code,down){if(level===6&&active===0&&Fieldcraft.state?.braced&&down&&['ArrowLeft','ArrowRight','KeyA','KeyD','Space','ArrowUp','KeyW','KeyF','ShiftLeft','ShiftRight'].includes(code))return;if(Cinematic.running){if(down&&(code==='Enter'||code==='KeyE'))Cinematic.advance();if(down&&code==='Escape')Cinematic.skip();keys[code]=false;return}if(down&&!keys[code]){if(['Space','ArrowUp','KeyW'].includes(code))jumpBuffer=.18;if(code==='KeyE'||code==='Enter')interact();if(code==='KeyQ')switchCharacter();if(code==='KeyF')Mission.attack();if(code==='KeyR')Mission.special();if(code==='ShiftLeft'||code==='ShiftRight')Mission.dodge();if(code==='Escape')pause();if(code==='KeyJ')showJournal()}keys[code]=down}
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state==='play')e.preventDefault();if(e.target.tagName==='BUTTON'&&e.code==='Enter')return;input(e.code,true)});addEventListener('keyup',e=>input(e.code,false));addEventListener('blur',()=>{keys={};if(state==='play'&&!paused)pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};if(state==='play'&&!paused)pause()}});
 document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);input(b.dataset.key,true)});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>{e.preventDefault();input(b.dataset.key,false)})});
 function damage(bossAttack=false){if(invuln>0){if(bossAttack)BossFight.tryCounter();return;}player.hurtT=.3;player.combat=null;health--;invuln=1.8;flash=.35;tone(100,.25,.12,'triangle');if(health<=0){Checkpoints.respawn(true)}updateHUD()}
 function burst(x,y,color,n=20){for(let i=0;i<n;i++)particles.push({x,y,vx:(hash(time+i)-.5)*220,vy:-hash(time+i+10)*170,life:1,color})}
 function update(dt){if(state!=='play'||paused||Cinematic.running||$('modal').open||!$('dialogue').hidden)return;if(Mission.hitStop>0){Mission.hitStop=Math.max(0,Mission.hitStop-dt);return;}
  invuln=Math.max(0,invuln-dt);flash=Math.max(0,flash-dt*1.7);jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=player.grounded?.14:Math.max(0,coyote-dt);
- const move=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
+ Fieldcraft.tick(dt);
+ const bracing=level===6&&active===0&&Fieldcraft.state.braced;
+ const move=bracing?0:(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
  const dodging=player.dodgeT>0;
  const speed=(active?290:320)*Fieldcraft.floodDrag(player.x);
  const response=dodging?30:move?12:16;
@@ -44,13 +52,13 @@ function update(dt){if(state!=='play'||paused||Cinematic.running||$('modal').ope
  player.vx=lerp(player.vx,goal,1-Math.exp(-dt*response));
  if(move&&!dodging&&!player.combat)player.face=move;
  player.counterT=Math.max(0,(player.counterT||0)-dt);
- if(jumpBuffer>0&&coyote>0){player.vy=active?-660:-625;player.grounded=false;coyote=0;jumpBuffer=0;tone(240,.1,.04);burst(player.x,player.y,'#9fb3a2',6)}
+ if(!bracing&&jumpBuffer>0&&coyote>0){player.vy=active?-660:-625;player.grounded=false;coyote=0;jumpBuffer=0;tone(240,.1,.04);burst(player.x,player.y,'#9fb3a2',6)}
  if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&player.vy< -250)player.vy+=1400*dt;
  if(Mission.config.type==='dive'){if(keys.Space||keys.ArrowUp||keys.KeyW)player.vy-=2200*dt;player.vy=clamp(player.vy,-290,220);if(player.y<180){player.y=180;player.vy=Math.max(0,player.vy)}}const oldY=player.y;player.x=clamp(player.x+(player.vx+Fieldcraft.current(player.x))*dt,24,WORLD-35);if(Fieldcraft.gateClosed()&&player.x>904&&player.x<1055){player.x=904;player.vx=Math.min(0,player.vx)}player.vy+=1550*dt;player.y+=player.vy*dt;player.grounded=false;
  const wasGrounded=player.grounded;for(const p of platforms)if(player.x+15>p.x&&player.x-15<p.x+p.w&&oldY<=p.y+2&&player.y>=p.y&&player.vy>=0){player.y=p.y;player.vy=0;player.grounded=true;break}
  if(player.y>H+130){Checkpoints.fall();return}
  player.walk+=Math.abs(player.vx)*dt*.035;
- Follower.update(dt);if(level===6&&active===1&&Fieldcraft.state.braced){companion.x=850;companion.y=GROUND;companion.vx=0;companion.grounded=true}Checkpoints.update(dt);animateActor(player,dt);animateActor(companion,dt);Mission.update(dt);cam=lerp(cam,clamp(player.x-W*.36,0,WORLD-W),1-Math.exp(-dt*5));
+ if(bracing){player.x=Fieldcraft.lever.baseX;Fieldcraft.holdPose(player)}Follower.update(dt);Fieldcraft.stagePartner(dt);Checkpoints.update(dt);animateActor(player,dt);animateActor(companion,dt);Mission.update(dt);cam=lerp(cam,clamp(Fieldcraft.cameraX(player.x-W*.36),0,WORLD-W),1-Math.exp(-dt*5));
  for(const h of hazards){h.x=h.base+Math.sin(time*1.6+h.base)*55;if(Math.abs(player.x-h.x)<h.r+14&&Math.abs(player.y-17-h.y)<27)damage()}
  if(Math.abs(player.x-LevelRoute.checkpoint(level))<32&&player.grounded&&checkpoint<LevelRoute.checkpoint(level)-45){Checkpoints.set();toast('Lantern checkpoint reached')}
  if(!midSeen&&!Cinematic.running&&StoryRules.shouldMid()){midSeen=true;showDialogue(CHAPTERS[level].mid,CHAPTERS[level].choice?askChoice:undefined,{phase:'mid'})}
@@ -87,7 +95,7 @@ function drawWorld(){g.save();if(Mission.shake>0)g.translate(Math.sin(time*90)*M
 
  Mission.draw();Fieldcraft.draw();Quest.drawCompass();
  drawExitMarker(3350-cam,GROUND,Mission.ready());
- const f=player.face;character(companion.x,companion.y,1-active,companion.walk,companion.vx||0,(companion.vx||0)<-5?-1:f,.98,companion);if(invuln<=0||Math.floor(time*12)%2===0)character(player.x,player.y,active,player.walk,player.vx,f,1,player);label(player.x-cam,player.y-166,active?'SAMANVITHA':'NAGA');
+ const f=player.face;character(companion.x,companion.y,1-active,companion.walk,companion.vx||0,companion.performance==='leverHold'?1:((companion.vx||0)<-5?-1:f),companion.performance==='leverHold'?1:.98,companion);if(invuln<=0||Math.floor(time*12)%2===0)character(player.x,player.y,active,player.walk,player.vx,f,1,player);label(player.x-cam,player.y-166,active?'SAMANVITHA':'NAGA');
  for(const p of particles){g.globalAlpha=p.life;ellipse(p.x-cam,p.y,2,2,p.color)}g.globalAlpha=1;
  for(let i=0;i<35;i++){let x=(hash(i)*W+Math.sin(time*.25+i)*40),y=hash(i+40)*460+Math.sin(time+i)*14;ellipse(x,y,1.4,1.4,'#d6e9b366')}
  const vignette=g.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,W*.65);vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#00121b99');g.fillStyle=vignette;g.fillRect(0,0,W,H);
