@@ -28,4 +28,8 @@ function character(x,y,who,walk=0,vx=0,face=1,scale=1,actor=player){g.save();g.t
    g.rotate(lean+swimAngle);
    g.scale(1+compression*.55,1-compression+airborneStretch);
  }
- SpriteMotion.draw(g,actor,who,166);if((actor.dodgeT||0)>0){g.save();g.globalAlpha=Math.sin((1-actor.dodgeT/.3)*Math.PI)*.6;line([[-25,-78],[-60,-78]],'#a7f4e699',2);g.restore()}g.restore()}
+ if(actor.combat)FightMotion.actorPose(g,actor.combat);
+ SpriteMotion.draw(g,actor,who,166);
+ if(actor.combat?.kind==='melee')FightMotion.trace(actor.combat);
+ if(actor.combat?.kind==='cast')FightMotion.castGlow(actor.combat);
+ if(actor.combat?.kind==='chakraThrow')FightMotion.chakraWindup(actor.combat);if((actor.dodgeT||0)>0){g.save();g.globalAlpha=Math.sin((1-actor.dodgeT/.3)*Math.PI)*.6;line([[-25,-78],[-60,-78]],'#a7f4e699',2);g.restore()}g.restore()}

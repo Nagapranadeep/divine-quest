@@ -41,12 +41,21 @@ const BossFight={
     if(fight.move==='charge'){
       boss.x=clamp(boss.x+fight.dir*dt*(fight.phaseTwo?550:440),this.left+28,this.right-28);
       if(Math.abs(player.x-boss.x)<63&&player.y>GROUND-87)damage(true);
+      if(Math.floor(fight.elapsed*15)!==Math.floor((fight.elapsed-dt)*15)){
+        burst(boss.x-fight.dir*32,GROUND-3,profile.color,3);
+      }
       if(boss.x===this.left+28||boss.x===this.right-28)boss.timer=0;
+    }else if(fight.move==='pulse'&&!fight.landed&&fight.elapsed>=.37){
+      fight.landed=true;
+      FightMotion.impact(boss);
+      for(const dir of [-1,1])this.projectile(boss.x,GROUND-36,dir<0?Math.PI:0,profile,{speed:fight.phaseTwo?520:405,kind:'boss-wave',radius:20});
     }else if(fight.move==='rift'&&fight.elapsed<(boss.type==='asmodeus'?.65:.27)){
-      if(player.y>GROUND-85&&fight.targets.some(x=>Math.abs(x-player.x)<fight.radius))damage(true);
+      const radius=boss.type==='asmodeus'?fight.radius*smooth(fight.elapsed/.19):fight.radius;
+      if(player.y>GROUND-85&&fight.targets.some(x=>Math.abs(x-player.x)<radius))damage(true);
     }
     if(boss.timer<=0){
-      boss.phase='recover';boss.timer=boss.type==='nandi'?1.55:fight.phaseTwo?1.38:1.8;
+      fight.recoverFrom=FightMotion.bossPose(boss);
+      boss.phase='recover';boss.timer=boss.type==='nandi'?1.55:fight.phaseTwo?1.38:1.8;fight.recoverDuration=boss.timer;
       boss.vx=0;
     }
   },
@@ -87,7 +96,7 @@ const BossFight={
     const marked=clamp(player.x,this.left+35,this.right-35);
     fight.targets=(boss.type==='asmodeus'&&late?[2880,3100,3340]:late?[marked-106,marked,marked+106]:[marked]).filter(x=>x>=this.left&&x<=this.right);
     fight.elapsed=0;
-    boss.phase='windup';boss.timer=late?.77:1.05;
+    boss.phase='windup';boss.timer=late?.77:1.05;fight.tellDuration=boss.timer;
     if(fight.move==='mirror')fight.reflection=clamp(2*player.x-boss.x,this.left+40,this.right-40);
     tone(150,.1,.045);
   },
@@ -97,16 +106,14 @@ const BossFight={
   },
   release(boss,profile){
     const fight=boss.encounter;
-    boss.phase='attack';boss.timer=fight.move==='charge'?1.22:boss.type==='asmodeus'&&fight.move==='rift'?.8:.46;fight.elapsed=0;
+    fight.releaseFrom=FightMotion.bossPose(boss);
+    boss.phase='attack';boss.timer=fight.move==='charge'?1.22:boss.type==='asmodeus'&&fight.move==='rift'?.8:.46;fight.elapsed=0;fight.attackDuration=boss.timer;fight.landed=false;if(fight.move==='charge')FightMotion.impact(boss);
     if(fight.move==='charge')return;
     if(fight.move==='rift'){
       for(const x of fight.targets)burst(x,GROUND-22,profile.color,18);
       return;
     }
-    if(fight.move==='pulse'){
-      for(const dir of [-1,1])this.projectile(boss.x,GROUND-36,dir<0?Math.PI:0,profile,{speed:fight.phaseTwo?520:405,kind:'boss-wave',radius:20});
-      return;
-    }
+    if(fight.move==='pulse')return;
     const angles=fight.phaseTwo?[-.24,-.12,0,.12,.24]:[-.16,0,.16];
     for(const offset of angles)this.projectile(boss.x,boss.y-87,fight.aim+offset,profile);
     if(fight.move==='mirror'){
@@ -157,7 +164,7 @@ const BossFight={
       }
       label(clamp(x,90,W-90),87,f.name.toUpperCase()+' · '+(f.move==='charge'||f.move==='pulse'?'JUMP OR DODGE':'DODGE'));
     }else if(boss.phase==='attack'&&f.move==='rift'){
-      for(const target of f.targets){if(boss.type==='asmodeus'){const spread=Math.min(1,f.elapsed/.19);rect(target-cam-f.radius*spread,GROUND-15,f.radius*spread*2,15,'#ed754899');}Elements.effect(boss.type==='asmodeus'?'fire':'spark',target-cam,GROUND,f.elapsed,1.3)}
+      for(const target of f.targets){if(boss.type==='asmodeus'){const spread=smooth(f.elapsed/.19);rect(target-cam-f.radius*spread,GROUND-15,f.radius*spread*2,15,'#ed754899');}Elements.effect(boss.type==='asmodeus'?'fire':'spark',target-cam,GROUND,f.elapsed,1.3)}
     }else if(boss.phase==='recover'){
       glow(x,GROUND-80,73,color+'42');
       label(clamp(x,105,W-105),87,boss.type==='nandi'?'LIGHT A PEACE SEAL · E':player.counterT>0?'BONUS COUNTER · F':'OPEN TO COUNTER · F');

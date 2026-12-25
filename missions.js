@@ -56,17 +56,24 @@ const Mission={
  for(const s of this.shots){const x=s.x-cam;glow(x,s.y,s.kind?65:30,s.friendly?'#68e5f066':'#e485c166');if(s.kind==='chakra'){Inventory.chakraArt(x,s.y,26,time*15)}else if(s.kind==='nandi'&&ActorArt.enemies.complete&&ActorArt.enemies.naturalWidth){g.save();g.globalAlpha=.8;g.translate(x,s.y+47);g.scale(s.vx>0?-1:1,1);g.drawImage(ActorArt.enemies,3*256,2*256,256,256,-70,-140,140,140);g.restore()}else{ellipse(x,s.y,s.r,s.r,s.friendly?'#c7fcf3':s.tint||'#f3b5e1');line([[x,s.y],[x-s.vx*.04,s.y-(s.vy||0)*.04]],s.friendly?'#90e8f3':s.tint||'#d585bf',3)}}
  
  },
- drawEnemy(e){const x=e.x-cam;if(x< -150||x>W+150)return;const im=ActorArt.enemies,available=im.complete&&im.naturalWidth;g.save();if(e.type==='illusion')g.globalAlpha=.32;g.translate(x,e.y);ellipse(0,2,e.type==='nandi'?48:24,5,'#00171b77');g.scale(-e.dir,1);if(e.phase==='windup')glow(0,-65,95,'#f4b85d33');
+ drawEnemy(e){const x=e.x-cam;if(x< -150||x>W+150)return;const im=ActorArt.enemies,available=im.complete&&im.naturalWidth;g.save();if(e.type==='illusion')g.globalAlpha=.32;g.translate(x,e.y);ellipse(0,2,e.type==='nandi'?48:24,5,'#00171b77');g.scale(-e.dir,1);if(e.boss&&!e.pacified)FightMotion.bossArt(e);if(e.phase==='windup')glow(0,-65,95,'#f4b85d33');
  if(e.type==='spider'){for(let j=0;j<4;j++){const step=Math.sin(time*9+j)*6;line([[-7,-25],[-30-j*5,-44+j*5+step],[-46-j*3,0]],'#777d70',3);line([[7,-25],[30+j*5,-44+j*5-step],[46+j*3,0]],'#777d70',3)}ellipse(0,-28,23,17,'#253537');ellipse(-18,-26,12,11,'#364443');ellipse(-23,-29,3,3,'#e4a66b');ellipse(-15,-31,3,3,'#e4a66b')}
  else if(e.type==='wolf'){const step=Math.sin(time*10)*.4;for(const j of [-1,1]){limb(j*17,-27,step*j,26,7,'#566e70');limb(j*23,-27,-step*j,26,7,'#82938c')}ellipse(0,-42,40,19,'#637e7c');ellipse(-32,-58,17,19,'#7c9389');g.fillStyle='#667f79';g.beginPath();g.moveTo(-44,-66);g.lineTo(-43,-88);g.lineTo(-28,-69);g.fill();line([[-38,-51],[-57,-49]],'#7f978d',12);ellipse(-45,-63,3,2,'#e3dba4');line([[33,-44],[53,-63],[63,-55]],'#647b74',9)}
  else if(e.type==='wisp'){glow(0,-65,45,'#72d7cf66');ellipse(0,-65,18+Math.sin(time*3)*2,23,'#638d88');line([[-8,-68],[-3,-66]],'#edecb8',3);line([[6,-68],[11,-66]],'#edecb8',3)}
  else if(e.type==='shark'){g.save();g.scale(-1,1);ellipse(0,-65,42,14,'#84a9ad');g.fillStyle='#678e94';g.beginPath();g.moveTo(-32,-65);g.lineTo(-60,-85);g.lineTo(-58,-47);g.closePath();g.fill();g.beginPath();g.moveTo(-8,-77);g.lineTo(5,-101);g.lineTo(16,-75);g.fill();ellipse(27,-68,3,3,'#071e2d');g.restore()}
  else if(e.type==='illusion'&&ActorArt.bosses.complete&&ActorArt.bosses.naturalWidth){g.drawImage(ActorArt.bosses,512,0,256,256,-87,-169,174,174)}
- else if(e.type==='rama'){const art=ActorArt.heroes[0];g.scale(-1,1);g.translate(0,Math.sin(time*2)*.5);drawActorFrame(art,e.phase==='windup'||e.phase==='attack'?9:Math.abs(e.vx)>0?Math.floor(e.walk)%8:8,1,158)}
- else if(({andhaka:0,akshay:1,indrajit:2,ravana:3,asmodeus:4}[e.type])!==undefined&&ActorArt.bosses.complete&&ActorArt.bosses.naturalWidth){const id={andhaka:0,akshay:1,indrajit:2,ravana:3,asmodeus:4}[e.type],size=e.type==='ravana'||e.type==='asmodeus'?198:176;g.translate(0,Math.sin(time*2+id)*1.2);g.rotate(e.phase==='attack'?-.08:e.phase==='windup'?.035:0);g.drawImage(ActorArt.bosses,id%4*256,Math.floor(id/4)*256,256,256,-size/2,-size*248/256,size,size)}
+ else if(e.type==='rama'){
+  g.scale(-1,1);
+  if(e.phase==='attack'&&e.encounter?.move==='charge'){
+   const c={kind:'melee',weaponId:'trishul',duration:.6,release:.27,elapsed:.27+Math.min(.21,e.encounter.elapsed)};
+   SpriteMotion.draw(g,{grounded:true,combat:c},0,158);
+   FightMotion.trace(c);
+  }else drawActorFrame(ActorArt.heroes[0],e.phase==='windup'?9:8,1,158);
+ }
+ else if(({andhaka:0,akshay:1,indrajit:2,ravana:3,asmodeus:4}[e.type])!==undefined&&ActorArt.bosses.complete&&ActorArt.bosses.naturalWidth){const id={andhaka:0,akshay:1,indrajit:2,ravana:3,asmodeus:4}[e.type],size=e.type==='ravana'||e.type==='asmodeus'?198:176;if(e.phase==='patrol'||e.phase==='intro')g.translate(0,Math.sin(time*2+id)*1.1);g.drawImage(ActorArt.bosses,id%4*256,Math.floor(id/4)*256,256,256,-size/2,-size*248/256,size,size)}
  else if(available){const row=e.type==='guard'?0:e.type==='nandi'?2:['sentinel','demon','andhaka','akshay','ravana','asmodeus'].includes(e.type)?1:3;let f=e.phase==='attack'||e.phase==='windup'?3:e.phase==='recover'?0:Math.floor(e.walk)%3;if(row===3)f=e.phase==='windup'||e.phase==='attack'?2:e.hurt>0?3:Math.floor(e.walk)%2;const size=e.type==='nandi'?190:e.boss?165:137;if(e.hurt>0)g.globalAlpha=.65;g.drawImage(im,f*256,row*256,256,256,-size*.5,-size,size,size)}
  else{glow(0,-70,50,'#8a759466');line([[0,-100],[0,-35]],'#7d7087',28);ellipse(0,-117,15,18,'#a5a18a');line([[-10,-35],[-18,0]],'#514959',13);line([[10,-35],[18,0]],'#514959',13)}
- if(e.phase==='windup'){g.fillStyle='#f5c287';g.font='bold 27px sans-serif';g.fillText('!',-5,-175)}if(e.phase==='attack'){line([[-12,-70],[-60,-83],[-95,-60]],'#ffd9aa99',4)}g.restore();
+ if(e.phase==='windup'){g.fillStyle='#f5c287';g.font='bold 27px sans-serif';g.fillText('!',-5,-175)}if(e.phase==='attack'&&!e.boss){line([[-12,-70],[-60,-83],[-95,-60]],'#ffd9aa99',4)}g.restore();
  if(!e.boss&&!e.pacified){rect(x-22,e.y-155,44,3,'#0e2526');rect(x-22,e.y-155,44*e.hp/e.max,3,'#e4b288')}
  }
 };
