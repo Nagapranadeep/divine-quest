@@ -44,7 +44,7 @@ const Mission={
  else{const range=100;if(Math.abs(dx)<range&&Math.abs(dy)<140&&e.timer<=0){e.phase='windup';e.timer=.55;tone(150,.07,.025)}else if(Math.abs(dx)<650){e.vx=e.dir*105;e.x+=e.vx*dt;e.walk+=dt*9;const support=platforms.find(p=>e.x>p.x+18&&e.x<p.x+p.w-18&&Math.abs(e.y-p.y)<8);if(!support)e.x-=e.vx*dt}else e.vx=0}
  e.x=clamp(e.x,Math.max(35,e.origin-340),Math.min(3270,e.origin+340));
  }
- for(const s of this.shots){s.x+=s.vx*dt;s.y+=(s.vy||0)*dt;s.life-=dt;if(s.friendly){for(const e of this.enemies)if(!e.dead&&!e.pacified&&Math.abs(s.x-e.x)<42&&Math.abs(s.y-(e.y-70))<70){this.hit(e,s.damage||30);s.life=0;break}}else if(Math.hypot(s.x-player.x,s.y-(player.y-65))<(s.kind==='boss-wave'?37:34)){damage();s.life=0}}
+ for(const s of this.shots){s.x+=s.vx*dt;s.y+=(s.vy||0)*dt;s.life-=dt;if(s.friendly){for(const e of this.enemies)if(!e.dead&&!e.pacified&&Math.abs(s.x-e.x)<42&&Math.abs(s.y-(e.y-70))<70){this.hit(e,s.damage||30);s.life=0;break}}else if(Math.hypot(s.x-player.x,s.y-(player.y-65))<(s.kind==='boss-wave'?37:34)){damage(s.kind==='boss-wave'||s.kind==='boss-bolt');s.life=0}}
  this.shots=this.shots.filter(s=>s.life>0);this.hud();
  },
  draw(){if(!this.config)return;BossFight.draw();for(const t of this.tasks){const x=t.x-cam;if(x< -100||x>W+100)continue;const color=t.done?'#9fd2ac':'#e8c689';glow(x,t.y-43,50,t.done?'#90d9b122':'#e8c68922');

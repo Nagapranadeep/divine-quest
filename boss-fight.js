@@ -39,10 +39,10 @@ const BossFight={
     fight.elapsed+=dt;
     if(fight.move==='charge'){
       boss.x=clamp(boss.x+fight.dir*dt*(fight.phaseTwo?550:440),this.left+28,this.right-28);
-      if(Math.abs(player.x-boss.x)<63&&player.y>GROUND-87)damage();
+      if(Math.abs(player.x-boss.x)<63&&player.y>GROUND-87)damage(true);
       if(boss.x===this.left+28||boss.x===this.right-28)boss.timer=0;
     }else if(fight.move==='rift'&&fight.elapsed<.27){
-      if(player.y>GROUND-85&&fight.targets.some(x=>Math.abs(x-player.x)<fight.radius))damage();
+      if(player.y>GROUND-85&&fight.targets.some(x=>Math.abs(x-player.x)<fight.radius))damage(true);
     }
     if(boss.timer<=0){
       boss.phase='recover';boss.timer=boss.type==='nandi'?1.55:fight.phaseTwo?1.38:1.8;
@@ -66,9 +66,6 @@ const BossFight={
     fight.elapsed=0;
     boss.phase='windup';boss.timer=late?.77:1.05;
     if(fight.move==='mirror')fight.reflection=clamp(2*player.x-boss.x,this.left+40,this.right-40);
-    if(fight.move==='charge'&&Math.abs(player.x-boss.x)<145){
-      boss.x=fight.dir<0?Math.min(this.right-35,player.x+155):Math.max(this.left+35,player.x-155);
-    }
     tone(150,.1,.045);
   },
   projectile(x,y,angle,profile,{speed=390,kind='boss-bolt',radius=10}={}){
@@ -93,6 +90,14 @@ const BossFight={
       const reflection=fight.reflection;
       this.projectile(reflection,GROUND-87,Math.atan2(player.y-65-(GROUND-87),player.x-reflection),profile);
     }
+  },
+  tryCounter(){
+    const boss=Mission.boss;
+    if(!player.cleanDodge||player.dodgeT<.14||!boss?.encounter||boss.dead||boss.pacified||boss.type==='nandi')return;
+    player.cleanDodge=false;
+    player.counterT=2.6;
+    burst(player.x,player.y-60,'#edd5a1',14);
+    toast('Clean dodge · counter on the next opening');
   },
   damageScale(boss){
     if(!boss.encounter)return player.x>=this.left-12?1:0;
@@ -131,7 +136,7 @@ const BossFight={
       for(const target of f.targets)Elements.effect(boss.type==='asmodeus'?'fire':'spark',target-cam,GROUND,f.elapsed,1.3);
     }else if(boss.phase==='recover'){
       glow(x,GROUND-80,73,color+'42');
-      label(clamp(x,105,W-105),87,boss.type==='nandi'?'LIGHT A PEACE SEAL · E':'OPEN TO COUNTER · F');
+      label(clamp(x,105,W-105),87,boss.type==='nandi'?'LIGHT A PEACE SEAL · E':player.counterT>0?'BONUS COUNTER · F':'OPEN TO COUNTER · F');
     }
   }
 };

@@ -33,11 +33,18 @@ function outfitName(){return {city:'casual clothes',field:'expedition gear',rain
 function input(code,down){if(Cinematic.running){if(down&&(code==='Enter'||code==='KeyE'))Cinematic.advance();if(down&&code==='Escape')Cinematic.skip();keys[code]=false;return}if(down&&!keys[code]){if(['Space','ArrowUp','KeyW'].includes(code))jumpBuffer=.18;if(code==='KeyE'||code==='Enter')interact();if(code==='KeyQ')switchCharacter();if(code==='KeyF')Mission.attack();if(code==='KeyR')Mission.special();if(code==='ShiftLeft'||code==='ShiftRight')Mission.dodge();if(code==='Escape')pause();if(code==='KeyJ')showJournal()}keys[code]=down}
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state==='play')e.preventDefault();if(e.target.tagName==='BUTTON'&&e.code==='Enter')return;input(e.code,true)});addEventListener('keyup',e=>input(e.code,false));addEventListener('blur',()=>{keys={};if(state==='play'&&!paused)pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};if(state==='play'&&!paused)pause()}});
 document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);input(b.dataset.key,true)});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>{e.preventDefault();input(b.dataset.key,false)})});
-function damage(){if(invuln>0)return;player.hurtT=.3;player.combat=null;health--;invuln=1.8;flash=.35;tone(100,.25,.12,'triangle');if(health<=0){Checkpoints.respawn(true)}updateHUD()}
+function damage(bossAttack=false){if(invuln>0){if(bossAttack)BossFight.tryCounter();return;}player.hurtT=.3;player.combat=null;health--;invuln=1.8;flash=.35;tone(100,.25,.12,'triangle');if(health<=0){Checkpoints.respawn(true)}updateHUD()}
 function burst(x,y,color,n=20){for(let i=0;i<n;i++)particles.push({x,y,vx:(hash(time+i)-.5)*220,vy:-hash(time+i+10)*170,life:1,color})}
 function update(dt){if(state!=='play'||paused||Cinematic.running||$('modal').open||!$('dialogue').hidden)return;if(Mission.hitStop>0){Mission.hitStop=Math.max(0,Mission.hitStop-dt);return;}
  invuln=Math.max(0,invuln-dt);flash=Math.max(0,flash-dt*1.7);jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=player.grounded?.14:Math.max(0,coyote-dt);
- const move=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),speed=active?290:320;player.vx=lerp(player.vx,(player.dodgeT>0?player.face*660:move*speed),1-Math.exp(-dt*(player.dodgeT>0?30:move?12:16)));if(move)player.face=move;
+ const move=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
+ const dodging=player.dodgeT>0;
+ const speed=active?290:320;
+ const response=dodging?30:move?12:16;
+ const goal=dodging?player.dodgeDir*590:move*speed;
+ player.vx=lerp(player.vx,goal,1-Math.exp(-dt*response));
+ if(move&&!dodging&&!player.combat)player.face=move;
+ player.counterT=Math.max(0,(player.counterT||0)-dt);
  if(jumpBuffer>0&&coyote>0){player.vy=active?-660:-625;player.grounded=false;coyote=0;jumpBuffer=0;tone(240,.1,.04);burst(player.x,player.y,'#9fb3a2',6)}
  if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&player.vy< -250)player.vy+=1400*dt;
  if(Mission.config.type==='dive'){if(keys.Space||keys.ArrowUp||keys.KeyW)player.vy-=2200*dt;player.vy=clamp(player.vy,-290,220);if(player.y<180){player.y=180;player.vy=Math.max(0,player.vy)}}const oldY=player.y;player.x=clamp(player.x+player.vx*dt,24,WORLD-35);player.vy+=1550*dt;player.y+=player.vy*dt;player.grounded=false;
@@ -74,13 +81,13 @@ function limb(x,y,angle,length,width,color){g.save();g.translate(x,y);g.rotate(a
 function bull(x,y){g.save();g.translate(x-cam,y);glow(0,-40,150,'#84e0b61a');ellipse(-10,-45,72,36,'#8c9983');ellipse(43,-69,28,29,'#a1a78e');limb(-47,-27,0,28,13,'#7c8e7d');limb(28,-27,0,28,13,'#8b9985');line([[29,-87],[22,-110],[35,-104]],'#d8cba0',5);line([[53,-91],[62,-114],[66,-98]],'#d8cba0',5);ellipse(51,-73,3,3,'#bdf4d1');line([[-55,-53],[-86,-71],[-92,-58]],'#87977e',5);line([[15,-56],[24,-30],[42,-33]],'#cdb775',4);g.restore()}
 function drawWorld(){g.save();if(Mission.shake>0)g.translate(Math.sin(time*90)*Mission.shake*13,Math.cos(time*70)*Mission.shake*9);background();for(const p of platforms)drawPlatform(p);
  // Rope lines make the gaps legible and hint at the jump path.
- for(const x of [820,1730,2620]){line([[x-cam,510],[x+70-cam,545],[x+150-cam,510]],'#b7a47666',2);for(const a of [x-5,x+155])rect(a-cam,478,5,46,'#827859')}
- for(let i=0;i<9;i++){const x=i*420+160-cam;if(x< -80||x>W+80)continue;rect(x,480,6,40,'#6d6350');glow(x+3,473,45,'#ffc66a30');ellipse(x+3,472,5,8+Math.sin(time*6+i)*2,'#eac480')}
+ if(Locations.name()==='jungle')for(const x of [820,1730,2620]){line([[x-cam,510],[x+70-cam,545],[x+150-cam,510]],'#b7a47666',2);for(const a of [x-5,x+155])rect(a-cam,478,5,46,'#827859')}
+ for(let i=0;i<9;i++){const worldX=i*420+160;if(!platforms.some(p=>p.y===GROUND&&worldX>=p.x+12&&worldX<p.x+p.w-12))continue;const x=worldX-cam;if(x< -80||x>W+80)continue;rect(x,480,6,40,'#6d6350');glow(x+3,473,45,'#ffc66a30');ellipse(x+3,472,5,8+Math.sin(time*6+i)*2,'#eac480')}
  for(const h of hazards){const x=h.x-cam;glow(x,h.y,34,'#ee70502b');if(level===5){line([[x-19,h.y+3],[x-8,h.y-6],[x+3,h.y+4],[x+15,h.y-6]],'#b19066',7);ellipse(x+18,h.y-6,7,5,'#bba174')}else{g.save();g.translate(x,h.y);g.rotate(time*2);g.strokeStyle='#e1a07b';g.lineWidth=3;g.strokeRect(-11,-11,22,22);g.restore();ellipse(x,h.y,6,6,'#df7a60')}}
  const cx=1960-cam;glow(cx,465,75,'#e2bd6835');rect(cx-12,454,24,25,'#8c7144');rect(cx-8,459,16,15,'#f1d58c');line([[cx-12,454],[cx,445],[cx+12,454]],'#d1b580',2);if(Math.abs(player.x-1960)<100)label(cx,430,'E · REST');
- if(level===4){const x=1810-cam;for(let i=0;i<5;i++)line([[x-25,516-i],[x+25,499+i]],'#564333',5);for(let i=0;i<8;i++)ellipse(x+(hash(i)-.5)*28,490-Math.sin(time*5+i)*10,6,19,'#ecb96999');glow(x,480,100,'#f6b75a33')}
+
  Mission.draw();Quest.drawCompass();
- const sx=3350-cam;temple(sx,GROUND,1.15,'#536b5b');glow(sx,448,120,Mission.ready()?'#74ffdf55':'#74ccdf22');g.save();g.translate(sx,465);g.fillStyle='#8ddbd8';g.beginPath();g.roundRect(-13,-28,26,38,[14,14,2,2]);g.fill();ellipse(0,8,28,7,'#6fb0a9');g.restore();if(Math.abs(player.x-3350)<150)label(sx,365,Mission.ready()?'E · CONTINUE THE STORY':'COMPLETE THE MISSION TO OPEN THE WAY');
+ drawExitMarker(3350-cam,GROUND,Mission.ready());
  const f=player.face;character(companion.x,companion.y,1-active,companion.walk,companion.vx||0,(companion.vx||0)<-5?-1:f,.98,companion);if(invuln<=0||Math.floor(time*12)%2===0)character(player.x,player.y,active,player.walk,player.vx,f,1,player);label(player.x-cam,player.y-166,active?'SAMANVITHA':'NAGA');
  for(const p of particles){g.globalAlpha=p.life;ellipse(p.x-cam,p.y,2,2,p.color)}g.globalAlpha=1;
  for(let i=0;i<35;i++){let x=(hash(i)*W+Math.sin(time*.25+i)*40),y=hash(i+40)*460+Math.sin(time+i)*14;ellipse(x,y,1.4,1.4,'#d6e9b366')}
