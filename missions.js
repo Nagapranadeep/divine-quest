@@ -33,7 +33,7 @@ const Mission={
  if(player.strikePending>0){player.strikePending-=dt;if(player.strikePending<=0)this.strike()}
  if(this.config.type==='dive'){this.oxygen-=dt;for(const x of [400,1000,1950,2800])if(Math.abs(player.x-x)<65)this.oxygen=Math.min(60,this.oxygen+dt*15);if(this.oxygen<=0){damage();this.oxygen=35;toast('Air is low. Swim to a bubble stream.')}}
  if(this.config.type==='wind')player.x=clamp(player.x+Math.sin(time*.8)*dt*35,24,WORLD-35);
- if(this.config.type==='defense'&&Campaign.campLit()&&player.x>1030&&this.wave<3&&!this.enemies.some(e=>!e.dead)){this.waveWait+=dt;if(this.waveWait>1){this.wave++;this.waveWait=0;this.spawn('sentinel',1100);this.spawn('sentinel',1630);if(this.wave===3)this.spawn('sentinel',1430);toast('Camp defense · wave '+this.wave+' of 3')}}
+ if(this.config.type==='defense'&&Campaign.campLit()&&player.x>1030&&this.wave<3&&!this.enemies.some(e=>!e.dead)){this.waveWait+=dt;if(this.waveWait>1){this.wave++;this.waveWait=0;for(const lantern of Fieldcraft.lamps)this.spawn('sentinel',lantern.x);if(this.wave===3)this.spawn('sentinel',1430);toast('Camp defense · wave '+this.wave+' of 3')}}
  if(this.config.type==='defense'&&this.wave>0&&(this.wave<3||this.enemies.some(e=>!e.dead)))player.x=clamp(player.x,1000,1690);
  for(const e of this.enemies){if(e.dead||e.pacified)continue;if(e.boss){BossFight.step(e,dt);continue}e.hurt=Math.max(0,e.hurt-dt);e.stun=Math.max(0,e.stun-dt);if(e.stun>0)continue;const dx=player.x-e.x,dy=player.y-e.y;e.dir=dx<0?-1:1;e.timer-=dt;
  if(e.phase==='windup'){if(e.timer<=0){e.phase='attack';e.timer=.28;e.attacked=false;e.chargeDir=e.dir}}
